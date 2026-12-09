@@ -109,20 +109,22 @@
       Object.keys(F).forEach((k) => { if (!dirty(k) && (inst.state[F[k]] || '') !== (j[k] || '')) patch[F[k]] = j[k] || ''; base[k] = dirty(k) ? base[k] : (j[k] || ''); });
       if (Object.keys(patch).length) apply(inst, patch);
     }).catch(() => {});
+    const send = (k) => {
+      const text = inst.state[F[k]] || '';
+      if (text === base[k]) return;
+      track(V.post('/api/daily', { date: today(), field: k, text, base: base[k] }).then(() => { base[k] = text; }).catch((e) => {
+        if (e.status === 409 && e.data && typeof e.data.current === 'string') { base[k] = e.data.current; apply(inst, { [F[k]]: e.data.current }); V.toast('Updated from the vault.'); }
+        else fail(e);
+      }));
+    };
     inst._vhooks.push((p, n) => {
       Object.keys(F).forEach((k) => {
         if ((p[F[k]] || '') === (n[F[k]] || '')) return;
         clearTimeout(timers[k]);
-        timers[k] = setTimeout(() => {
-          const text = inst.state[F[k]] || '';
-          if (text === base[k]) return;
-          track(V.post('/api/daily', { date: today(), field: k, text, base: base[k] }).then(() => { base[k] = text; }).catch((e) => {
-            if (e.status === 409 && e.data && typeof e.data.current === 'string') { base[k] = e.data.current; apply(inst, { [F[k]]: e.data.current }); V.toast('Updated from the vault.'); }
-            else fail(e);
-          }));
-        }, 900);
+        timers[k] = setTimeout(() => send(k), 900);
       });
     });
+    inst._flushDaily = () => { let any = false; Object.keys(F).forEach((k) => { clearTimeout(timers[k]); if ((inst.state[F[k]] || '') !== base[k]) { any = true; send(k); } }); V.toast(any ? 'Saved.' : 'Already saved.'); };
     load(); poller(load, 20000);
   }
 
