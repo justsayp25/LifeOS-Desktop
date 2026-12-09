@@ -456,7 +456,7 @@
     window.lifeosApp = { onHealth: (text) => { try { if (!/^error/.test(text)) localStorage.setItem('lifeos.healthAt', String(Date.now())); } catch (e) {} hB.textContent = 'Update'; hB.disabled = false; hR.sub.textContent = String(text).split('\n')[0].slice(0, 90) + ' · ' + ago(at()); } };
     // reload + setup
     const rl = row('Reload page', 'Fetch the page again', pill('Reload', () => location.reload())); body.appendChild(rl.r);
-    if (inApp()) body.appendChild(row('App setup', 'Termux and start script', pill('Open', () => { close(); toApp({ type: 'setup' }); })).r);
+    if (inApp()) body.appendChild(row('Termux', 'Open the Termux app', pill('Open', () => { close(); location.href = 'intent://#Intent;package=com.termux;end'; })).r);
     shell('Settings', body);
     // live values
     V().get('/api/autosync').then((j) => paint(!!(j && j.on))).catch(() => {});
