@@ -1982,7 +1982,7 @@ class Component extends DCLogic {
       ['Tasks', 'Calendar', 'Projects', 'Health', 'MMA', 'Spiritual', 'Work', 'Finances', 'Journal', 'College', 'Languages', 'SelfStudy', 'Resources', 'People', 'Places'].forEach((k) => { o['i' + k] = k === t.replace('-', ''); });
       return o;
     }) : [];
-    const navDown = (k) => () => { this._navLong = false; clearTimeout(this._nt); this._nt = setTimeout(() => { this._navLong = true; this.setState({ navMenu: k }); }, 450); };
+    const navDown = (k) => () => { this._navLong = false; clearTimeout(this._nt); this._nt = setTimeout(() => { this._navLong = true; this.setState({ navMenu: k }); }, 300); };
     return {
       navOpen: !!navKey, navTitle: navKey ? NAVS[navKey][0] : '', navItems,
       closeNav: () => this.setState({ navMenu: '' }),

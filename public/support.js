@@ -538,11 +538,11 @@
 // arrives) is untouched, so nothing fires twice.
 (function () {
   'use strict';
-  let sx = 0, sy = 0, st = 0, moved = false, clickSeen = false, tid = null;
+  let sx = 0, sy = 0, st = 0, moved = false, clickSeen = false, tid = null, menuAtStart = false;
   const clickable = (el) => el && el.closest && el.closest('a[href],button,[onclick],[role="button"],input[type="checkbox"],label,summary');
   document.addEventListener('touchstart', (e) => {
     const t = e.touches && e.touches[0]; if (!t || e.touches.length > 1) { moved = true; return; }
-    sx = t.clientX; sy = t.clientY; st = Date.now(); moved = false; clickSeen = false; clearTimeout(tid);
+    sx = t.clientX; sy = t.clientY; st = Date.now(); moved = false; clickSeen = false; clearTimeout(tid); menuAtStart = !!document.querySelector('nav[aria-label="HOME"],nav[aria-label="AREAS"],nav[aria-label="KNOWLEDGE"]');
   }, { capture: true, passive: true });
   document.addEventListener('touchmove', (e) => {
     const t = e.touches && e.touches[0]; if (t && (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10)) moved = true;
@@ -552,7 +552,7 @@
     try {
       const t = e.changedTouches && e.changedTouches[0];
       if (!t || moved || Date.now() - st > 400) return;
-      if (document.querySelector('nav[aria-label="HOME"],nav[aria-label="AREAS"],nav[aria-label="KNOWLEDGE"]')) return;
+      if (!menuAtStart && document.querySelector('nav[aria-label="HOME"],nav[aria-label="AREAS"],nav[aria-label="KNOWLEDGE"]')) return;   // the release that ends a long press is handled above
       clickSeen = false; const x = t.clientX, y = t.clientY;
       clearTimeout(tid);
       tid = setTimeout(() => {
