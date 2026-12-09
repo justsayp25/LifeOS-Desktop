@@ -531,3 +531,38 @@
   }, true);
   document.addEventListener('click', (e) => { if (Date.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
 })();
+
+// Lost taps: the page redraws now and then, and a redraw between finger down and finger up replaces the
+// button that was touched, so Android never sends the click ("I have to press twice"). A short tap that
+// produced no click within 70 ms is delivered to whatever is under the finger now. A normal tap (click
+// arrives) is untouched, so nothing fires twice.
+(function () {
+  'use strict';
+  let sx = 0, sy = 0, st = 0, moved = false, clickSeen = false, tid = null;
+  const clickable = (el) => el && el.closest && el.closest('a[href],button,[onclick],[role="button"],input[type="checkbox"],label,summary');
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches && e.touches[0]; if (!t || e.touches.length > 1) { moved = true; return; }
+    sx = t.clientX; sy = t.clientY; st = Date.now(); moved = false; clickSeen = false; clearTimeout(tid);
+  }, { capture: true, passive: true });
+  document.addEventListener('touchmove', (e) => {
+    const t = e.touches && e.touches[0]; if (t && (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10)) moved = true;
+  }, { capture: true, passive: true });
+  document.addEventListener('click', () => { clickSeen = true; }, true);
+  document.addEventListener('touchend', (e) => {
+    try {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t || moved || Date.now() - st > 400) return;
+      if (document.querySelector('nav[aria-label="HOME"],nav[aria-label="AREAS"],nav[aria-label="KNOWLEDGE"]')) return;
+      clickSeen = false; const x = t.clientX, y = t.clientY;
+      clearTimeout(tid);
+      tid = setTimeout(() => {
+        try {
+          if (clickSeen) return;
+          const el = clickable(document.elementFromPoint(x, y));
+          if (!el || el.disabled || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'checkbox') return;
+          el.click();
+        } catch (err) {}
+      }, 70);
+    } catch (err) {}
+  }, { capture: true, passive: true });
+})();
