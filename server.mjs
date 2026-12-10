@@ -22,10 +22,10 @@ import { listReviews, createReview, binReview } from './lib/reviews.mjs';
 import { listTasks, createTask, editTask, setTaskDone } from './lib/tasks.mjs';
 import { getDaily, setDaily, listEvents, createEvent, deleteEvent } from './lib/daily.mjs';
 import { listProjects, createProject, patchProject, binProject } from './lib/projects.mjs';
-import { listEntries, addEntry, removeEntry } from './lib/finance.mjs';
+import { listEntries, addEntry, removeEntry, clearUnreadable as finClear } from './lib/finance.mjs';
 import { listHealth, addHealth, removeHealth } from './lib/healthlogs.mjs';
 import { getSpiritual, addChapter, removeChapter, setPlan, addVerse } from './lib/spiritual.mjs';
-import { listMma, mmaWeeks, addMma, removeMma } from './lib/mma.mjs';
+import { listMma, mmaWeeks, addMma, removeMma, clearUnreadable as mmaClear } from './lib/mma.mjs';
 import { listAreas, search, resolve } from './lib/areas.mjs';
 import { listLibrary, createNote, updateNote, binNote, attachFile, detachFile, readAttachment } from './lib/library.mjs';
 
@@ -129,6 +129,7 @@ async function api(req, res, url) {
   if (r && m === 'DELETE') return json(res, 200, binProject(decodeURIComponent(r[1])));
   // finances
   if (p === '/api/finance' && m === 'GET') return json(res, 200, listEntries());
+  if (p === '/api/finance/unreadable/clear' && m === 'POST') return json(res, 200, finClear());
   if (p === '/api/finance' && m === 'POST') return json(res, 200, addEntry(await readBody(req)));
   r = p.match(/^\/api\/finance\/([^/]+)$/);
   if (r && m === 'DELETE') return json(res, 200, removeEntry(decodeURIComponent(r[1])));
@@ -141,6 +142,7 @@ async function api(req, res, url) {
   if (r && m === 'DELETE' && r[2]) return json(res, 200, removeHealth(r[1], decodeURIComponent(r[2])));
   // MMA training log
   if (p === '/api/mma' && m === 'GET') return json(res, 200, Object.assign(listMma(), mmaWeeks(Number(q.get('weeks')) || 12)));
+  if (p === '/api/mma/unreadable/clear' && m === 'POST') return json(res, 200, mmaClear());
   if (p === '/api/mma' && m === 'POST') return json(res, 200, addMma(await readBody(req)));
   r = p.match(/^\/api\/mma\/([^/]+)$/);
   if (r && m === 'DELETE') return json(res, 200, removeMma(decodeURIComponent(r[1])));
