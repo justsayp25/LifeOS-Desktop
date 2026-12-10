@@ -207,6 +207,7 @@
   });
   vault.checked = false;
   vault.label = () => (!vault.checked ? 'checking vault…' : vault.on ? 'vault connected' : 'vault not connected');
+  try { var __tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (__tz) fetch('/api/tz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tz: __tz }) }).catch(function () {}); } catch (e) {}
   vault.ready = fetch('/api/health').then((r) => r.json()).then((j) => { vault.on = !!(j && j.ok); vault.path = (j && j.vault) || ''; return vault.on; }).catch(() => false).then((on) => { vault.checked = true; try { window.__dc && window.__dc._r(); } catch (e) {} return on; });
   window.vault = vault;
 

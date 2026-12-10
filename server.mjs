@@ -16,7 +16,7 @@ import { gymImportRun, gymImportStatus, startGymImport } from './lib/gymimport.m
 import { mirrorHistory, mirrorStatus } from './lib/gymmirror.mjs';
 import { vaultHistory } from './lib/gymvault.mjs';
 import { trainSummary } from './lib/trainsummary.mjs';
-import { ROOT, VAULT, PORT, HOST, HttpError, exists, env } from './lib/vault.mjs';
+import { ROOT, VAULT, PORT, HOST, HttpError, exists, env, setTimeZone } from './lib/vault.mjs';
 import { getHabits, setHabit } from './lib/habits.mjs';
 import { listReviews, createReview, binReview } from './lib/reviews.mjs';
 import { listTasks, createTask, editTask, setTaskDone } from './lib/tasks.mjs';
@@ -75,6 +75,7 @@ async function api(req, res, url) {
   if (p === '/api/agent/upload' && m === 'POST') return json(res, 200, agentUpload(await readBody(req, 30_000_000)));
   if (p === '/api/actions/done' && m === 'POST') return json(res, 200, actionDone(await readBody(req, 4000)));
   if (p === '/api/actions/declined' && m === 'POST') return json(res, 200, actionDeclined(await readBody(req, 4000)));
+  if (p === '/api/tz' && m === 'POST') { if (!sync.isLoopback(req.socket.remoteAddress)) return json(res, 403, { error: 'Local only.' }); const b = await readBody(req, 500); return json(res, 200, setTimeZone(b && b.tz)); }
   if (p === '/api/autosync' && m === 'GET') return json(res, 200, autosyncStatus());
   if (p === '/api/autosync' && m === 'POST') { const b = await readBody(req, 2000); return json(res, 200, autosyncSet(!!(b && b.on))); }
   if (p === '/api/gymimport/status' && m === 'GET') return json(res, 200, gymImportStatus());
