@@ -172,9 +172,11 @@
     load(); poller(load, 30000);
   }
 
+  const warnUnread = (u, what) => { try { if (u && u.length && !(warnUnread.d = warnUnread.d || {})[what]) { warnUnread.d[what] = true; V.toast(u.length + ' ' + what + ' line' + (u.length > 1 ? 's' : '') + ' could not be read and ' + (u.length > 1 ? 'are' : 'is') + ' not counted. Fix ' + (u.length > 1 ? 'them' : 'it') + ' in Obsidian: ' + u[0].line.slice(0, 60)); } } catch (e) {} };
+
   // ---------- finances ----------
   function finance(inst) {
-    const load = () => V.get('/api/finance').then((j) => apply(inst, { fEntries: j.entries, fBudget: j.budget })).catch(() => {});
+    const load = () => V.get('/api/finance').then((j) => { warnUnread(j.unreadable, 'finance'); apply(inst, { fEntries: j.entries, fBudget: j.budget }); }).catch(() => {});
     inst._vhooks.push((p, n) => {
       const pe = byId(p.fEntries), ne = byId(n.fEntries);
       (n.fEntries || []).forEach((e) => { if (pe[e.id] || !isTemp(e.id)) return; track(enqueue('fin', () => V.post('/api/finance', { asset: e.asset, kind: e.kind, amt: e.amt, date: e.date, cat: e.cat, note: e.note }).catch((x) => fail(x)))).then(load); });
@@ -185,7 +187,7 @@
 
   // ---------- MMA training log ----------
   function mmaLog(inst) {
-    const load = () => V.get('/api/mma').then((j) => apply(inst, { mEntries: j.entries, mStyles: j.styles })).catch(() => {});
+    const load = () => V.get('/api/mma').then((j) => { warnUnread(j.unreadable, 'MMA'); apply(inst, { mEntries: j.entries, mStyles: j.styles }); }).catch(() => {});
     inst._vhooks.push((p, n) => {
       const pe = byId(p.mEntries), ne = byId(n.mEntries);
       (n.mEntries || []).forEach((e) => { if (pe[e.id] || !isTemp(e.id)) return; track(enqueue('mma', () => V.post('/api/mma', { style: e.style, min: e.min, rpe: e.rpe, notes: e.notes, date: e.date }).catch((x) => fail(x)))).then(load); });
