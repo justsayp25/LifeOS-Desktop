@@ -9,6 +9,9 @@ Jess's LifeOS dashboard: source code and the package the Android app uses (priva
 - The Android app is a separate repo, **LifeOS-Mobile** (https://github.com/justsayp25/LifeOS-Mobile). Changes the app needs (APIs, pages) are made here and shipped as a package (zip release, or a git clone inside Termux).
 - Conversation mode and file attach are built into the dashboard pages (`Main.dc.html`, `Phone.dc.html`, `support.js`) using the browser's speech features. Android WebView probably lacks speech recognition, so the app needs a native replacement; check before assuming.
 
+## Termux update command (do not repeat the plain `cd ~/LifeOS-Desktop` version)
+Jess's phone screenshot (2026-12-10): in plain Termux `cd ~/LifeOS-Desktop` fails ("No such file or directory"). The server and the repo live INSIDE the proot Ubuntu, not in Termux's own home. Update commands must enter Ubuntu first, e.g. `proot-distro login ubuntu -- bash -lc 'cd ~/LifeOS-Desktop && git pull origin main-ef75ik && cat VERSION'` (distro name not yet confirmed; ask Jess to run `proot-distro list` once, then record the exact line here).
+
 ## Rules
 - Never overwrite or delete user data. Sync keeps both copies on conflict.
 - Chat and upload routes need a device login before any non-localhost access.
