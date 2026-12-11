@@ -27,7 +27,8 @@ import { listHealth, addHealth, removeHealth } from './lib/healthlogs.mjs';
 import { getSpiritual, addChapter, removeChapter, setPlan, addVerse } from './lib/spiritual.mjs';
 import { listMma, mmaWeeks, addMma, removeMma, clearUnreadable as mmaClear } from './lib/mma.mjs';
 import { listAreas, search, resolve } from './lib/areas.mjs';
-import { listLibrary, createNote, updateNote, binNote, attachFile, detachFile, readAttachment } from './lib/library.mjs';
+import { buildGraph } from './lib/graph.mjs';
+import { listLibrary, createNote, updateNote, moveNote, binNote, attachFile, detachFile, readAttachment } from './lib/library.mjs';
 
 const PUBLIC = path.join(ROOT, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
@@ -157,11 +158,14 @@ async function api(req, res, url) {
   if (p === '/api/areas' && m === 'GET') return json(res, 200, listAreas());
   if (p === '/api/resolve' && m === 'GET') return json(res, 200, resolve(q.get('name')));
   if (p === '/api/search' && m === 'GET') return json(res, 200, search(q.get('q')));
+  if (p === '/api/graph' && m === 'GET') return json(res, 200, buildGraph());
   if (p === '/api/lib' && m === 'GET') return json(res, 200, listLibrary(q.get('domain')));
   if (p === '/api/lib' && m === 'POST') return json(res, 200, createNote(await readBody(req)));
   r = p.match(/^\/api\/lib\/([^/]+)$/);
   if (r && m === 'PATCH') return json(res, 200, updateNote(decodeURIComponent(r[1]), await readBody(req)));
   if (r && m === 'DELETE') return json(res, 200, binNote(decodeURIComponent(r[1])));
+  r = p.match(/^\/api\/lib\/([^/]+)\/move$/);
+  if (r && m === 'POST') return json(res, 200, moveNote(decodeURIComponent(r[1]), await readBody(req)));
   r = p.match(/^\/api\/lib\/([^/]+)\/files$/);
   if (r && m === 'POST') return json(res, 200, attachFile(decodeURIComponent(r[1]), await readBody(req, 30_000_000)));
   if (r && m === 'DELETE') return json(res, 200, detachFile(decodeURIComponent(r[1]), q.get('name')));

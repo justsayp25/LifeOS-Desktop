@@ -258,6 +258,7 @@
       const patch = { libNotes: notes }; if (inst.state.libNote === from) patch.libNote = to;
       apply(inst, patch);
     };
+    inst.libMove = (id, section, topic) => V.post('/api/lib/' + encodeURIComponent(id) + '/move', { domain, section, topic }).then((r) => { swapId(id, r.id, { section, topic }); return r; }).catch((e) => { fail(e); throw e; });
     const fileB64 = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('Could not read the file.')); r.readAsDataURL(f); });
     const cur = (id) => (inst.state.libNotes || []).find((n) => n.id === id);
     const schedule = (id, key, fn, ms) => { const k = id + '|' + key; clearTimeout(timers[k]); timers[k] = setTimeout(fn, ms); };
