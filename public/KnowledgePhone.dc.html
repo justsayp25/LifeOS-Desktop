@@ -870,7 +870,7 @@ class Component extends DCLogic {
     const SECNAME = { lifts: 'Lifts', runs: 'Runs', pt: 'Physical Therapy', rec: 'Recovery' };
     // add button (bottom right, same as Tasks and Projects)
     const fabSec = sec === 'lifts' || sec === 'runs' || sec === 'pt' || sec === 'rec';
-    const fabInfo = tab === 'info' && !s.kg && lib.canAdd;
+    const fabInfo = tab === 'info' && !s.kg && lib.canAdd && !s.libSheet;
     if (!this._kg) this.kgInit();
     const KG = this._kg, kgCols = this.kgColors(), kgHid = s.kgHidden || {};
     const kgSelN = s.kg && s.kgSel >= 0 ? KG.nodes[s.kgSel] : null;
