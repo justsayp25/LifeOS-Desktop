@@ -1,5 +1,5 @@
 // LifeOS web app server. Serves the dashboard and a small API over the vault. No dependencies.
-import { chatStatus, chatAsk } from './lib/chat.mjs';
+import { chatStatus, chatAsk, chatAskStream, chatWarm } from './lib/chat.mjs';
 import { agentUpload } from './lib/agent.mjs';
 import { voiceAsk, voiceWarm, voiceReset } from './lib/voice.mjs';
 import { gitStatus, gitSyncRun } from './lib/gitsync.mjs';
@@ -9,16 +9,26 @@ import * as sync from './lib/sync.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, VAULT, PORT, HOST, HttpError, exists } from './lib/vault.mjs';
+import { actionDone, actionDeclined } from './lib/actions.mjs';
+import { autosyncStatus, autosyncSet, startAutosync } from './lib/autosync.mjs';
+import { themedFile, themeOf } from './lib/theme.mjs';
+import { gymImportRun, gymImportStatus, startGymImport } from './lib/gymimport.mjs';
+import { mirrorHistory, mirrorStatus } from './lib/gymmirror.mjs';
+import { vaultHistory } from './lib/gymvault.mjs';
+import { trainSummary } from './lib/trainsummary.mjs';
+import { ROOT, VAULT, PORT, HOST, HttpError, exists, env, setTimeZone } from './lib/vault.mjs';
 import { getHabits, setHabit } from './lib/habits.mjs';
 import { listReviews, createReview, binReview } from './lib/reviews.mjs';
-import { listTasks, createTask, setTaskDone } from './lib/tasks.mjs';
+import { listTasks, createTask, editTask, setTaskDone } from './lib/tasks.mjs';
 import { getDaily, setDaily, listEvents, createEvent, deleteEvent } from './lib/daily.mjs';
 import { listProjects, createProject, patchProject, binProject } from './lib/projects.mjs';
-import { listEntries, addEntry, removeEntry } from './lib/finance.mjs';
+import { listEntries, addEntry, removeEntry, clearUnreadable as finClear } from './lib/finance.mjs';
 import { listHealth, addHealth, removeHealth } from './lib/healthlogs.mjs';
+import { getSpiritual, addChapter, removeChapter, setPlan, addVerse } from './lib/spiritual.mjs';
+import { listMma, mmaWeeks, addMma, removeMma, clearUnreadable as mmaClear } from './lib/mma.mjs';
 import { listAreas, search, resolve } from './lib/areas.mjs';
-import { listLibrary, createNote, updateNote, binNote, attachFile, detachFile, readAttachment } from './lib/library.mjs';
+import { buildGraph } from './lib/graph.mjs';
+import { listLibrary, createNote, updateNote, moveNote, binNote, attachFile, detachFile, readAttachment } from './lib/library.mjs';
 
 const PUBLIC = path.join(ROOT, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
@@ -64,15 +74,31 @@ async function api(req, res, url) {
   const p = url.pathname, q = url.searchParams, m = req.method;
   if (p === '/api/chat/status' && m === 'GET') return json(res, 200, await chatStatus());
   if (p === '/api/agent/upload' && m === 'POST') return json(res, 200, agentUpload(await readBody(req, 30_000_000)));
+  if (p === '/api/actions/done' && m === 'POST') return json(res, 200, actionDone(await readBody(req, 4000)));
+  if (p === '/api/actions/declined' && m === 'POST') return json(res, 200, actionDeclined(await readBody(req, 4000)));
+  if (p === '/api/tz' && m === 'POST') { if (!sync.isLoopback(req.socket.remoteAddress)) return json(res, 403, { error: 'Local only.' }); const b = await readBody(req, 500); return json(res, 200, setTimeZone(b && b.tz)); }
+  if (p === '/api/autosync' && m === 'GET') return json(res, 200, autosyncStatus());
+  if (p === '/api/autosync' && m === 'POST') { const b = await readBody(req, 2000); return json(res, 200, autosyncSet(!!(b && b.on))); }
+  if (p === '/api/gymimport/status' && m === 'GET') return json(res, 200, gymImportStatus());
+  if (p === '/api/gym/history' && m === 'GET') {
+    // the phone reads the GymMane backup; a PC (no backup file) builds the same thing from the vault notes
+    const lim = Number(q.get('limit')) || 400;
+    return json(res, 200, mirrorStatus().sessions ? mirrorHistory(lim) : vaultHistory(lim));
+  }
+  if (p === '/api/train/summary' && m === 'GET') return json(res, 200, trainSummary(Number(q.get('weeks')) || 17));
+  if (p === '/api/gymimport/run' && m === 'POST') return json(res, 200, gymImportRun({ repair: q.get('repair') }));
   if (p === '/api/gitsync/status' && m === 'GET') return json(res, 200, await gitStatus());
   if (p === '/api/gitsync/run' && m === 'POST') return json(res, 200, await gitSyncRun());
   if (p === '/api/voice/native' && m === 'GET') { const st = nativeStatus(); if (st.ok) nativeWarm(); return json(res, 200, st); }
   if (p === '/api/voice/stt' && m === 'POST') return json(res, 200, await nativeStt(await readRaw(req, 4_000_000)));
   if (p === '/api/voice/tts' && m === 'POST') { const r = await nativeTts(await readBody(req, 20_000)); return send(res, 200, r.buf, { 'Content-Type': 'application/octet-stream', 'X-Sample-Rate': String(r.sampleRate) }); }
+  if (p === '/api/voice/timing' && m === 'POST') { const b = (await readBody(req, 2000)) || {}; const c = (v) => String(v == null ? '' : v).replace(/[^\w .,:;()+\-]/g, '').slice(0, 260); console.log('[voice timing] ' + c(b.line) + ' | listening: ' + c(b.stt) + ', speaking: ' + c(b.tts) + ', waits ' + c(b.endMs) + ' ms of quiet to end your turn'); return json(res, 200, { ok: true }); }
   if (p === '/api/voice/warm' && m === 'POST') return json(res, 200, await voiceWarm());
   if (p === '/api/voice/reset' && m === 'POST') return json(res, 200, voiceReset());
   if (p === '/api/voice/ask' && m === 'POST') return voiceAsk(await readBody(req, 20_000), req, res);
   if (p === '/api/chat' && m === 'POST') return json(res, 200, await chatAsk(await readBody(req)));
+  if (p === '/api/chat/warm' && m === 'POST') return json(res, 200, await chatWarm());
+  if (p === '/api/chat/stream' && m === 'POST') return chatAskStream(await readBody(req), req, res);
   if (p === '/api/health') return json(res, 200, { ok: exists(path.join(VAULT, '1 Human')), vault: VAULT });
   if (p === '/api/habits' && m === 'GET') return json(res, 200, getHabits(q.get('from'), q.get('to')));
   if (p === '/api/habits' && m === 'POST') return json(res, 200, setHabit(await readBody(req)));
@@ -84,7 +110,11 @@ async function api(req, res, url) {
   if (p === '/api/tasks' && m === 'GET') return json(res, 200, listTasks());
   if (p === '/api/tasks' && m === 'POST') return json(res, 200, createTask(await readBody(req)));
   let r = p.match(/^\/api\/tasks\/([^/]+)$/);
-  if (r && m === 'PATCH') { const b = await readBody(req); return json(res, 200, setTaskDone(decodeURIComponent(r[1]), !!b.done)); }
+  if (r && m === 'PATCH') {
+    const b = await readBody(req), tid = decodeURIComponent(r[1]);
+    if (['title', 'dueKey', 'time', 'priority', 'project', 'repeat'].some((k) => k in b)) return json(res, 200, editTask(tid, b)); // edit the task
+    return json(res, 200, setTaskDone(tid, !!b.done)); // tick or untick it
+  }
   // daily text + appointments
   if (p === '/api/daily' && m === 'GET') return json(res, 200, getDaily(q.get('date')));
   if (p === '/api/daily' && m === 'POST') return json(res, 200, setDaily(await readBody(req)));
@@ -100,6 +130,7 @@ async function api(req, res, url) {
   if (r && m === 'DELETE') return json(res, 200, binProject(decodeURIComponent(r[1])));
   // finances
   if (p === '/api/finance' && m === 'GET') return json(res, 200, listEntries());
+  if (p === '/api/finance/unreadable/clear' && m === 'POST') return json(res, 200, finClear());
   if (p === '/api/finance' && m === 'POST') return json(res, 200, addEntry(await readBody(req)));
   r = p.match(/^\/api\/finance\/([^/]+)$/);
   if (r && m === 'DELETE') return json(res, 200, removeEntry(decodeURIComponent(r[1])));
@@ -110,15 +141,31 @@ async function api(req, res, url) {
   r = p.match(/^\/api\/healthlog\/(lifts|runs|pt|rec)(?:\/([^/]+))?$/);
   if (r && m === 'POST' && !r[2]) return json(res, 200, addHealth(r[1], await readBody(req)));
   if (r && m === 'DELETE' && r[2]) return json(res, 200, removeHealth(r[1], decodeURIComponent(r[2])));
+  // MMA training log
+  if (p === '/api/mma' && m === 'GET') return json(res, 200, Object.assign(listMma(), mmaWeeks(Number(q.get('weeks')) || 12)));
+  if (p === '/api/mma/unreadable/clear' && m === 'POST') return json(res, 200, mmaClear());
+  if (p === '/api/mma' && m === 'POST') return json(res, 200, addMma(await readBody(req)));
+  r = p.match(/^\/api\/mma\/([^/]+)$/);
+  if (r && m === 'DELETE') return json(res, 200, removeMma(decodeURIComponent(r[1])));
+  // Spiritual tracker (Prayer and Meditation come from the daily-note habits)
+  if (p === '/api/spiritual' && m === 'GET') return json(res, 200, getSpiritual(Number(q.get('days')) || 28));
+  if (p === '/api/spiritual/read' && m === 'POST') return json(res, 200, addChapter(await readBody(req)));
+  if (p === '/api/spiritual/plan' && m === 'POST') return json(res, 200, setPlan(await readBody(req)));
+  if (p === '/api/spiritual/memorize' && m === 'POST') return json(res, 200, addVerse(await readBody(req)));
+  r = p.match(/^\/api\/spiritual\/read\/([^/]+)$/);
+  if (r && m === 'DELETE') return json(res, 200, removeChapter(decodeURIComponent(r[1])));
   // library notes
   if (p === '/api/areas' && m === 'GET') return json(res, 200, listAreas());
   if (p === '/api/resolve' && m === 'GET') return json(res, 200, resolve(q.get('name')));
   if (p === '/api/search' && m === 'GET') return json(res, 200, search(q.get('q')));
+  if (p === '/api/graph' && m === 'GET') return json(res, 200, buildGraph());
   if (p === '/api/lib' && m === 'GET') return json(res, 200, listLibrary(q.get('domain')));
   if (p === '/api/lib' && m === 'POST') return json(res, 200, createNote(await readBody(req)));
   r = p.match(/^\/api\/lib\/([^/]+)$/);
   if (r && m === 'PATCH') return json(res, 200, updateNote(decodeURIComponent(r[1]), await readBody(req)));
   if (r && m === 'DELETE') return json(res, 200, binNote(decodeURIComponent(r[1])));
+  r = p.match(/^\/api\/lib\/([^/]+)\/move$/);
+  if (r && m === 'POST') return json(res, 200, moveNote(decodeURIComponent(r[1]), await readBody(req)));
   r = p.match(/^\/api\/lib\/([^/]+)\/files$/);
   if (r && m === 'POST') return json(res, 200, attachFile(decodeURIComponent(r[1]), await readBody(req, 30_000_000)));
   if (r && m === 'DELETE') return json(res, 200, detachFile(decodeURIComponent(r[1]), q.get('name')));
@@ -131,10 +178,26 @@ function serveStatic(req, res, url) {
   if (p.endsWith('/')) p += 'index.html';
   const abs = path.join(PUBLIC, path.normalize(p));
   if (!abs.startsWith(PUBLIC + path.sep) || !exists(abs) || fs.statSync(abs).isDirectory()) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
-  send(res, 200, fs.readFileSync(abs), { 'Content-Type': TYPES[path.extname(abs)] || 'application/octet-stream' });
+  // no-cache = the app asks again every time (cheap on this device), so a page that was updated is never shown from an old copy
+  const base = path.basename(abs);
+  if ((base.endsWith('.html') || /^(support|vsync|noteed)\.js$/.test(base)) && themeOf(req) === 'light') {
+    // light mode: the same page with its colours mapped (the file on disk is not changed)
+    return send(res, 200, themedFile(abs), { 'Content-Type': TYPES[path.extname(abs)] || 'text/plain', 'Cache-Control': 'no-cache', 'Vary': 'Cookie' });
+  }
+  send(res, 200, fs.readFileSync(abs), { 'Content-Type': TYPES[path.extname(abs)] || 'application/octet-stream', 'Cache-Control': p.startsWith('/fonts/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...(base.endsWith('.html') || /^(support|vsync|noteed)\.js$/.test(base) ? { 'Vary': 'Cookie' } : {}) });
 }
 
+// Optional idle stop (phone): IDLE_EXIT_MIN in .env. The server exits after that many minutes with no request at all.
+// The Android app sends /api/health every 30 s while it is open, so it counts as activity; 0 or unset = never stop.
+const IDLE_MIN = Number(env.IDLE_EXIT_MIN || 0);
+let lastHit = Date.now(), inFlight = 0;
+if (IDLE_MIN > 0) setInterval(() => {
+  if (inFlight === 0 && Date.now() - lastHit > IDLE_MIN * 60000) { console.log('Idle for ' + IDLE_MIN + ' min, stopping. Start it again any time.'); process.exit(0); }
+}, 30000).unref();
+
 const server = http.createServer(async (req, res) => {
+  lastHit = Date.now(); inFlight++;
+  res.on('close', () => { inFlight--; lastHit = Date.now(); });
   try {
     const url = new URL(req.url, 'http://x');
     // Other devices on the network may only talk to the sync. Everything else (the dashboard and its API) stays on this PC.
@@ -161,4 +224,6 @@ server.listen(PORT, HOST, () => {
   console.log(`Vault: ${VAULT}`);
   if (HOST !== '127.0.0.1' && HOST !== 'localhost') console.log('Phone sync is on: other devices on this network can reach the sync only (not the dashboard). Pair a phone at http://localhost:' + PORT + '/sync.html');
   if (!exists(path.join(VAULT, '1 Human'))) console.log('WARNING: no "1 Human" folder found there. Check VAULT_PATH in .env.');
+  startAutosync();
+  startGymImport();
 });
