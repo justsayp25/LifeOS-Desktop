@@ -8,6 +8,7 @@ import { phoneHealthList, phoneHealthSave } from './lib/phonehealth.mjs';
 import * as sync from './lib/sync.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { actionDone, actionDeclined } from './lib/actions.mjs';
 import { autosyncStatus, autosyncSet, startAutosync } from './lib/autosync.mjs';
@@ -178,14 +179,24 @@ function serveStatic(req, res, url) {
   if (p.endsWith('/')) p += 'index.html';
   const abs = path.join(PUBLIC, path.normalize(p));
   if (!abs.startsWith(PUBLIC + path.sep) || !exists(abs) || fs.statSync(abs).isDirectory()) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
-  // no-cache = the app asks again every time (cheap on this device), so a page that was updated is never shown from an old copy
+  // no-cache = the app asks again every time (so a page that was updated is never shown from an old copy), but with an ETag the answer is a tiny 304
+  // when nothing changed (no re-download, and the browser can keep its compiled copy of the scripts), and big text files are sent gzipped.
   const base = path.basename(abs);
-  if ((base.endsWith('.html') || /^(support|vsync|noteed|agent)\.js$/.test(base)) && themeOf(req) === 'light') {
-    // light mode: the same page with its colours mapped (the file on disk is not changed)
-    return send(res, 200, themedFile(abs), { 'Content-Type': TYPES[path.extname(abs)] || 'text/plain', 'Cache-Control': 'no-cache', 'Vary': 'Cookie' });
+  const themed = (base.endsWith('.html') || /^(support|vsync|noteed|agent)\.js$/.test(base));
+  const light = themed && themeOf(req) === 'light';
+  const st = fs.statSync(abs);
+  const tag = '"' + st.mtimeMs.toString(36) + '-' + st.size.toString(36) + (light ? '-L' + BOOT : '') + '"';
+  const type = TYPES[path.extname(abs)] || 'application/octet-stream';
+  const hdr = { 'Content-Type': type, 'Cache-Control': p.startsWith('/fonts/') ? 'public, max-age=31536000, immutable' : 'no-cache', ETag: tag, ...(themed ? { 'Vary': 'Cookie, Accept-Encoding' } : { 'Vary': 'Accept-Encoding' }) };
+  if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ...ISO, ...hdr }); return res.end(); }
+  let body = light ? themedFile(abs) : fs.readFileSync(abs);
+  if (/gzip/.test(req.headers['accept-encoding'] || '') && /^(text|application\/(json|javascript|manifest))|svg/.test(type) && body.length > 1024) {
+    let gz = GZ.get(tag); if (!gz) { gz = zlib.gzipSync(body); if (GZ.size > 200) GZ.clear(); GZ.set(tag, gz); }
+    body = gz; hdr['Content-Encoding'] = 'gzip';
   }
-  send(res, 200, fs.readFileSync(abs), { 'Content-Type': TYPES[path.extname(abs)] || 'application/octet-stream', 'Cache-Control': p.startsWith('/fonts/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...(base.endsWith('.html') || /^(support|vsync|noteed|agent)\.js$/.test(base) ? { 'Vary': 'Cookie' } : {}) });
+  send(res, 200, body, hdr);
 }
+const BOOT = Date.now().toString(36); const GZ = new Map();
 
 // Optional idle stop (phone): IDLE_EXIT_MIN in .env. The server exits after that many minutes with no request at all.
 // The Android app sends /api/health every 30 s while it is open, so it counts as activity; 0 or unset = never stop.
