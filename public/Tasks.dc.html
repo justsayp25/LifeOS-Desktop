@@ -186,6 +186,7 @@
                   <span style="display: flex; align-items: center; gap: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8A8A;">
                     <sc-if value="{{t.hasProject}}" hint-placeholder-val="{{ true }}"><span title="{{t.projectField}}" style="display: inline-flex; align-items: center; gap: 6px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z"></path></svg>{{t.project}}</span></sc-if>
                     <sc-if value="{{t.hasRepeat}}" hint-placeholder-val="{{ false }}"><span title="{{t.repeatField}}" style="display: inline-flex; align-items: center; gap: 6px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg>{{t.repeat}}</span></sc-if>
+                    <sc-if value="{{t.slipping}}" hint-placeholder-val="{{ false }}"><span title="The due date was moved later {{t.postponed}} times" style="display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 12px; color: #E8B86A; border: 1px solid #5A4A2A;">Postponed {{t.postponed}}x</span></sc-if>
                   </span>
                 </sc-if>
               </div>
@@ -383,7 +384,7 @@ class Component extends DCLogic {
         hasDue: !!t.dueKey,
         time: t.time || '', hasTime: !!t.time,
         hasProject: !!t.project, project: t.project || '', projectField: 'project:: [[' + (t.project || '') + ']]',
-        hasRepeat: !!t.repeat, repeat: t.repeat || '', repeatField: 'repeat:: ' + (t.repeat || ''),
+        slipping: !!t.slipping && !isDone, postponed: t.postponed || 0, hasRepeat: !!t.repeat, repeat: t.repeat || '', repeatField: 'repeat:: ' + (t.repeat || ''),
         hasMeta: !!(t.project || t.repeat),
         priDot: PRI[t.priority] || '#8A8A8A',
         dueText: !t.dueKey ? '' : t.dueKey.slice(5, 7) + '/' + t.dueKey.slice(8, 10) + (t.time ? ' · ' + t.time : ''),

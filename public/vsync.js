@@ -59,7 +59,7 @@
   function tasks(inst) {
     const creating = {};
     const load = () => V.get('/api/tasks').then((j) => {
-      const list = j.tasks.map((t) => ({ id: t.id, title: t.title, dueKey: t.dueKey, priority: t.priority, time: t.time, project: t.project, repeat: t.repeat }));
+      const list = j.tasks.map((t) => ({ id: t.id, title: t.title, dueKey: t.dueKey, priority: t.priority, time: t.time, project: t.project, repeat: t.repeat, postponed: t.postponed || 0, slipping: !!t.slipping }));
       const done = {}; j.tasks.forEach((t) => { if (t.done) done[t.id] = true; });
       apply(inst, { added: list, taskDone: done });
     }).catch(() => {});
