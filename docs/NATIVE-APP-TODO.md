@@ -2,6 +2,18 @@
 
 Things the web pages cannot fix and that need a LifeOS-Mobile build. Collected from CLAUDE.md. Nothing here is started.
 
+## Rule for the native phase: rebuild as rarely as possible
+- Every APK change needs a rebuild and a reinstall, so the app stays a THIN shell. Pages, server, sync, trackers and the agent prompt are updated by `git pull` (inside the app's Linux or Termux), never by a new APK. Only things that need Android itself go in the APK.
+- Freeze the page-to-app bridge (`postMessage` types) now and keep it small and versioned: `stt`, `tts`, `health`, `menu`, `theme`, `capture`, `share`, `openApp`. New page features must reuse these, not add new ones. Pages already probe the app and fall back when it does not answer, so an old APK keeps working with a new page.
+- Ask for permissions and manifest entries ONCE, generously (`<queries>` for every app we may open, microphone, camera, notifications, foreground service, share target, Quick Settings tile). Adding one later means a rebuild.
+- Put the version check in the app: the page can say "this needs app >= X" instead of failing silently.
+
+## Capture from anywhere (YATA idea, Jess loves it)
+- Quick Settings tile that opens a small overlay box (works from the shade, app not opened) and saves to today's Captures (later Rough). Share-to-LifeOS target (text, links, photos) and a home-screen widget. Needs the manifest entries above, so build them in the first native release even if the pages come later.
+
+## In-app Linux (decision pending, after the restructure)
+- Embed a proot rootfs (Termux's proot pieces, GPL is fine for personal use) so Renee and the server run inside the app: no Termux, no `RUN_COMMAND`. Does not make the agent faster; fixes startup and reliability. Costs: hundreds of MB, foreground service so Android does not kill it, our own packaging.
+
 ## Health Connect / Samsung
 - Read runs from Samsung Health (ExerciseSession type running, with distance, time) and post them so the Cardio page gets runs. Unknown whether Samsung shares runs with Health Connect: check on the phone first. Until then runs come from GymMane (sets with km) or the Runs note.
 - Sleep and resting heart rate arrive empty on the real phone (Samsung may not share them). Check what Health Connect really holds.
