@@ -1,7 +1,8 @@
 // Tests editing a task in place on a THROWAWAY vault. Run: node tools/test-edit-task.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const V = fs.mkdtempSync(path.join(os.tmpdir(), 'et-')); const w = (rel, t) => { const f = path.join(V, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
-const NOTE = w('1 Human/03 Tasks/Current Tasks/Current Tasks.md', '---\ntype: tasks\n---\n# Current Tasks\n\n- [ ] Call dentist [due:: 2026-11-20] [priority:: High] [created:: 2026-11-01]\n- [x] Pay rent [due:: 2026-11-01] ✅ 2026-11-14\n- [ ] Buy milk\n  - [ ] Oat milk\n- [ ] Water plants [due:: 2026-11-21] [time:: 09:00] [repeat:: weekly]\n');
+const D = new Date().toISOString().slice(0, 10); // finished today, so the 3-day done window never hides it
+const NOTE = w('1 Human/03 Tasks/Current Tasks/Current Tasks.md', '---\ntype: tasks\n---\n# Current Tasks\n\n- [ ] Call dentist [due:: 2026-11-20] [priority:: High] [created:: 2026-11-01]\n- [x] Pay rent [due:: 2026-11-01] ✅ ' + D + '\n- [ ] Buy milk\n  - [ ] Oat milk\n- [ ] Water plants [due:: 2026-11-21] [time:: 09:00] [repeat:: weekly]\n');
 w('1 Human/04 Projects/Garden/Garden.md', '---\nstatus: active\n---\n# Garden\n\n## Tasks\n- [ ] Buy seeds\n');
 process.env.VAULT_PATH = V;
 const T = await import(new URL('../lib/tasks.mjs', import.meta.url).href);
@@ -18,7 +19,7 @@ ok(!find('Call dentist') && (file().match(/Call the dentist/g) || []).length ===
 r = T.editTask(n.id, { title: 'Call the dentist about the crown', dueKey: '' }); n = find('Call the dentist about the crown');
 ok(n.dueKey === '' && n.time === '', 'clearing the due date also clears its time');
 t = find('Pay rent'); r = T.editTask(t.id, { title: 'Pay rent (November)' }); n = find('Pay rent (November)');
-ok(n && n.done && /✅ 2026-11-14/.test(file()) && n.dueKey === '2026-11-01', 'a finished task keeps its done date and its other fields');
+ok(n && n.done && file().includes('✅ ' + D) && n.dueKey === '2026-11-01', 'a finished task keeps its done date and its other fields');
 t = find('Buy milk'); T.editTask(t.id, { title: 'Buy oat milk', project: 'garden' }); n = find('Buy oat milk');
 ok(n && n.project === 'Garden' && /^  - \[ \] Oat milk$/m.test(file()), 'a project can be set (matched ignoring case); the sub-task under it is untouched');
 t = find('Water plants'); T.editTask(t.id, { repeat: '' }); n = find('Water plants');
