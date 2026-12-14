@@ -391,6 +391,7 @@
     sc.onload = start; sc.onerror = start; document.head.appendChild(sc);
     try { const ne = document.createElement('script'); ne.src = '/noteed.js'; document.head.appendChild(ne); } catch (e) {}
     try { const ag = document.createElement('script'); ag.src = '/agent.js'; document.head.appendChild(ag); } catch (e) {}
+    try { const dk = document.createElement('script'); dk.src = '/dock.js'; document.head.appendChild(dk); } catch (e) {}
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
