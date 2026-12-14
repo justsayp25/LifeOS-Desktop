@@ -37,67 +37,12 @@
       <a href="AreasPhone.dc.html" aria-label="Back to Areas" style="width: 44px; min-height: 44px; margin-top: 16px; margin-left: -14px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: #B5B5B5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
       <div style="margin-top: 10px;"><h1 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; color: #F5F5F5;">Spiritual</h1></div><div style="display:flex;align-items:center;gap:12px;margin-top:10px;padding:6px 0 2px;"><sc-for list="{{tabOpts}}" as="t" hint-placeholder-count="2"><sc-if value="{{t.sep}}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;color:#6B6B6B;">·</span></sc-if><button type="button" onClick="{{t.pick}}" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;background:none;border:0;padding:0 6px;margin:0 -6px;min-height:40px;cursor:pointer;color:{{t.color}};letter-spacing:0.14em;">{{t.label}}</button></sc-for></div>
       </sc-if>
-      <sc-if value="{{secView}}" hint-placeholder-val="{{ false }}">
-      <button type="button" onClick="{{closeSec}}" aria-label="Back to Spiritual" style="width: 44px; min-height: 44px; margin-left: -14px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; font-size: 14px; color: #B5B5B5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
-      <div style="margin-top: 6px;"><h1 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; color: #F5F5F5;">{{secTitle}}</h1></div>
-      <sc-if value="{{hasSecSource}}" hint-placeholder-val="{{ false }}"><span style="margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; border: 1px solid #333; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #5E5E5E;"></span>{{secSource}}</span></sc-if>
-      </sc-if>
+      
       <sc-if value="{{isTracker}}" hint-placeholder-val="{{ true }}"><div style="margin-top:12px;display:flex;flex-direction:column;gap:12px;"><section style="background:#1A1A1A;border:1px solid #292929;border-radius:16px;padding:16px;box-sizing:border-box;"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">{{sp.ringTxt}}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">TODAY AT THE END</span></div><div style="display:flex;justify-content:center;"><div style="position:relative;width:200px;height:200px;"><sc-for list="{{sp.dots}}" as="d" hint-placeholder-count="28"><span style="position:absolute;left:{{d.x}}px;top:{{d.y}}px;width:{{d.sz}}px;height:{{d.sz}}px;border-radius:50%;box-sizing:border-box;background:{{d.c}};border:{{d.bd}};"></span></sc-for><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;"><span style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:46px;line-height:1;">{{sp.streak}}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;font-size:10px;letter-spacing:1px;margin-top:6px;">{{sp.streakLbl}}</span></div></div></div><div style="display:flex;padding-top:14px;"><div style="flex:1;"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:24px;line-height:1;">{{sp.best}}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;margin-top:6px;font-size:9.5px;">Longest</div></div><div style="flex:1;"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:24px;line-height:1;">{{sp.month}}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;margin-top:6px;font-size:9.5px;">This month</div></div><div style="flex:1;"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:24px;line-height:1;">{{sp.week}}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;margin-top:6px;font-size:9.5px;">This week</div></div></div></section><section style="background:#1A1A1A;border:1px solid #292929;border-radius:16px;padding:16px;box-sizing:border-box;"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">TODAY</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">PRACTICE</span></div><div style="display:flex;justify-content:space-around;"><sc-for list="{{sp.prac}}" as="p" hint-placeholder-count="3"><button type="button" onClick="{{p.toggle}}" aria-label="{{p.name}}" style="display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;"><span style="width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:{{p.bg}};border:1px solid {{p.bd}};color:{{p.fg}};"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.icon}}"></path></svg></span><span style="font-size:12.5px;color:{{p.lc}};">{{p.name}}</span></button></sc-for></div></section><section style="background:#1A1A1A;border:1px solid #292929;border-radius:16px;padding:16px;box-sizing:border-box;"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">READING</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">IN PROGRESS</span></div><sc-if value="{{sp.hasPlan}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{sp.changePlan}}" aria-label="Change the reading plan" style="display:block;width:100%;padding:0;background:none;border:0;text-align:left;cursor:pointer;font:inherit;font-size:15px;color:inherit;">{{sp.chTxt}}</button><div style="height:8px;border-radius:4px;background:#262626;margin:12px 0 6px;overflow:hidden;"><span style="display:block;height:100%;width:{{sp.chW}};background:#EDEDED;border-radius:4px;"></span></div><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:#8A8A8A;">{{sp.chPct}}</span><div style="display:flex;gap:8px;"><a href="intent://#Intent;package=com.lifeos.bible;end" aria-label="Open Bible" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1F1F1F;border:1px solid #3A3A3A;color:#F5F5F5;text-decoration:none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path><path d="M12 7v6M9 10h6"></path></svg></a><button type="button" onClick="{{sp.nextCh}}" aria-label="Finished a chapter" style="width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1F1F1F;border:1px solid #3A3A3A;color:#F5F5F5;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button></div></div></sc-if><sc-if value="{{sp.noPlan}}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px;color:#8A8A8A;padding-bottom:12px;">No reading plan yet.</div><button type="button" onClick="{{sp.changePlan}}" style="width:100%;height:44px;border-radius:12px;background:#222;border:1px solid #333;color:#F5F5F5;font-size:13.5px;cursor:pointer;">Set a reading plan</button></sc-if></section><section style="background:#1A1A1A;border:1px solid #292929;border-radius:16px;padding:16px;box-sizing:border-box;"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">TO MEMORIZE</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;"><button type="button" onClick="{{sp.openVerse}}" aria-label="Change the verse" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;background:none;border:0;padding:0 6px;margin:0 -6px;min-height:40px;cursor:pointer;">CHANGE</button></span></div><sc-if value="{{sp.hasVerse}}" hint-placeholder-val="{{ false }}"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:17px;line-height:1.4;">{{sp.verse}}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;margin-top:10px;font-size:10px;">{{sp.vref}}</div></sc-if><sc-if value="{{sp.noVerse}}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px;color:#8A8A8A;padding-bottom:12px;">No verse yet.</div><button type="button" onClick="{{sp.openVerse}}" style="width:100%;height:44px;border-radius:12px;background:#222;border:1px solid #333;color:#F5F5F5;font-size:13.5px;cursor:pointer;">Add a verse</button></sc-if></section></div></sc-if>
-      <sc-if value="{{secLifts}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;"><sc-for list="{{lf.tiles}}" as="tl" hint-placeholder-count="4"><div style="box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: #222222; border: 1px solid #2E2E2E; display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{tl.label}}</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px; color: #F5F5F5; overflow-wrap: anywhere;">{{tl.value}}</span></div></sc-for></div>
-        <section style="box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 12px;"><h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5;">Weekly volume</h2>
-        <div role="img" aria-label="Weekly volume, last 8 weeks" style="height: 110px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #2E2E2E;"><sc-for list="{{lf.bars}}" as="b" hint-placeholder-count="8"><div title="{{b.tip}}" style="flex: 1; border-radius: 3px 3px 0 0; height: {{b.h}}; background: {{b.bg}};"></div></sc-for></div>
-        <div style="display: flex; gap: 6px;"><sc-for list="{{lf.bars}}" as="b" hint-placeholder-count="8"><span style="flex: 1; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #8A8A8A;">{{b.label}}</span></sc-for></div>
-        <sc-if value="{{lf.chartEmpty}}" hint-placeholder-val="{{ true }}"><p style="font-size: 13.5px; color: #8A8A8A;">Nothing logged in the last 8 weeks.</p></sc-if>
-      </section>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <section style="box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 12px;"><h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5;">Exercises</h2>
-            <sc-if value="{{lf.noEx}}" hint-placeholder-val="{{ true }}"><p style="font-size: 13.5px; color: #8A8A8A;">No lifts yet.</p></sc-if>
-            <sc-for list="{{lf.exList}}" as="x" hint-placeholder-count="3"><div style="padding-top: 10px; border-top: 1px solid #242424; display: flex; flex-direction: column; gap: 2px;"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: #EDEDED;"><span>{{x.name}}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8A8A8A;">{{x.last}}</span></div><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.06em; color: #8A8A8A;">{{x.best}} · {{x.sets}}</span></div></sc-for>
-          </section>
-          <section style="box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 12px;"><h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5;">Log</h2>
-            <sc-if value="{{lf.open}}" hint-placeholder-val="{{ false }}"><button type="button" class="lg-scrim" aria-label="Close" tabindex="-1" onClick="{{fabAction}}" style="position: fixed; inset: 0; z-index: 44; padding: 0; border: 0; cursor: default; background: rgba(0,0,0,0.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: lgFade 0.3s ease both;"></button><div class="lg-anim" id="hcomp" style="position: fixed; left: 12px; right: 12px; top: 56px; z-index: 45; max-height: calc(100vh - 190px); overflow-y: auto; box-sizing: border-box; padding: 14px; border-radius: 28px; background: rgba(46,46,46,0.55); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 18px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(255,255,255,0.05); transform-origin: 85% 100%; animation: lgIn 0.46s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; display: flex; flex-direction: column; gap: 10px;">
-          <label style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">EXERCISE</span><input type="text" aria-label="Exercise" value="{{lf.name}}" onInput="{{lf.onName}}" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 14px;"></label>
-          <div style="display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;"><span>SET</span><span>WEIGHT</span><span>REPS</span><span></span></div>
-          <sc-for list="{{lf.setRows}}" as="r" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; align-items: center;">
-            <button type="button" onClick="{{r.cycle}}" aria-label="{{r.typeAria}}" style="height: 44px; padding: 0 8px; border-radius: 12px; cursor: pointer; background: #222222; border: 1px solid #333; font-size: 13px; color: #E0E0E0;">{{r.typeLabel}}</button>
-            <input type="text" inputmode="decimal" aria-label="Set weight" value="{{r.w}}" onInput="{{r.onW}}" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 14px;">
-            <input type="text" inputmode="numeric" aria-label="Set reps" value="{{r.r}}" onInput="{{r.onR}}" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 14px;">
-            <sc-if value="{{r.canRemove}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{r.remove}}" aria-label="Remove set" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: #8A8A8A;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></sc-if>
-          </div></sc-for>
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;"><button type="button" onClick="{{lf.addSet}}" aria-label="Add set" style="min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer; font-size: 13.5px; color: #D8D8D8;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg><span>Set</span></button>
-            <div style="display: flex; gap: 6px;"><button type="button" onClick="{{lf.cancel}}" style="height: 44px; padding: 0 14px; background: none; border: 0; cursor: pointer; font-size: 13.5px; color: #B5B5B5;">Cancel</button><button type="button" onClick="{{lf.submit}}" aria-label="Add exercise" style="width: 44px; height: 44px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #EDEDED; color: #121212;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button></div></div>
-        </div></sc-if>
-            <sc-if value="{{lf.noHist}}" hint-placeholder-val="{{ true }}"><p style="font-size: 13.5px; color: #8A8A8A;">No workouts yet.</p></sc-if>
-            <sc-for list="{{lf.hist}}" as="h" hint-placeholder-count="2"><div style="padding-top: 10px; border-top: 1px solid #242424; display: flex; flex-direction: column; gap: 6px;">
-              <div style="display: flex; align-items: center; gap: 12px;"><span style="flex: 0 0 auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8A8A8A;">{{h.date}}</span><span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: #EDEDED;">{{h.name}}</span><button type="button" onClick="{{h.del}}" aria-label="{{h.delLabel}}" style="width: 44px; height: 44px; flex: 0 0 44px; margin: -10px -10px -10px 0; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: #8A8A8A;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
-              <sc-for list="{{h.sets}}" as="z" hint-placeholder-count="3"><div style="display: flex; gap: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #C8C8C8;"><span style="width: 16px; color: #8A8A8A;">{{z.n}}</span><span style="width: 64px; color: #8A8A8A;">{{z.type}}</span><span>{{z.text}}</span></div></sc-for>
-            </div></sc-for>
-          </section>
-        </div></div></sc-if>
-      <sc-if value="{{secRuns}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;"><sc-for list="{{rn.tiles}}" as="tl" hint-placeholder-count="4"><div style="box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: #222222; border: 1px solid #2E2E2E; display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{tl.label}}</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px; color: #F5F5F5; overflow-wrap: anywhere;">{{tl.value}}</span></div></sc-for></div>
-        <section style="box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 12px;"><h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5;">Weekly distance (km)</h2>
-        <div role="img" aria-label="Weekly distance (km), last 8 weeks" style="height: 110px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #2E2E2E;"><sc-for list="{{rn.bars}}" as="b" hint-placeholder-count="8"><div title="{{b.tip}}" style="flex: 1; border-radius: 3px 3px 0 0; height: {{b.h}}; background: {{b.bg}};"></div></sc-for></div>
-        <div style="display: flex; gap: 6px;"><sc-for list="{{rn.bars}}" as="b" hint-placeholder-count="8"><span style="flex: 1; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #8A8A8A;">{{b.label}}</span></sc-for></div>
-        <sc-if value="{{rn.chartEmpty}}" hint-placeholder-val="{{ true }}"><p style="font-size: 13.5px; color: #8A8A8A;">Nothing logged in the last 8 weeks.</p></sc-if>
-      </section>
-        <section style="box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 12px;"><h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5;">Runs</h2><sc-if value="{{rn.open}}" hint-placeholder-val="{{ false }}"><button type="button" class="lg-scrim" aria-label="Close" tabindex="-1" onClick="{{fabAction}}" style="position: fixed; inset: 0; z-index: 44; padding: 0; border: 0; cursor: default; background: rgba(0,0,0,0.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: lgFade 0.3s ease both;"></button><div class="lg-anim" id="hcomp" style="position: fixed; left: 12px; right: 12px; top: 56px; z-index: 45; max-height: calc(100vh - 190px); overflow-y: auto; box-sizing: border-box; padding: 14px; border-radius: 28px; background: rgba(46,46,46,0.55); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 18px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(255,255,255,0.05); transform-origin: 85% 100%; animation: lgIn 0.46s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; display: flex; flex-direction: column; gap: 10px;"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;"><sc-for list="{{rn.fields}}" as="f" hint-placeholder-count="2"><label style="display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{f.label}}</span><input type="text" aria-label="{{f.aria}}" value="{{f.val}}" onInput="{{f.on}}" onKeyDown="{{f.key}}" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 14px;"></label></sc-for></div><div style="display: flex; justify-content: flex-end; gap: 6px;"><button type="button" onClick="{{rn.cancel}}" style="height: 44px; padding: 0 14px; background: none; border: 0; cursor: pointer; font-size: 13.5px; color: #B5B5B5;">Cancel</button><button type="button" onClick="{{rn.submit}}" aria-label="Add entry" style="width: 44px; height: 44px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #EDEDED; color: #121212;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button></div></div></sc-if><sc-if value="{{rn.noRows}}" hint-placeholder-val="{{ true }}"><p style="font-size: 13.5px; color: #8A8A8A;">No entries yet.</p></sc-if><sc-for list="{{rn.rows}}" as="e" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 12px; padding-top: 6px; border-top: 1px solid #242424; font-size: 14px; line-height: 1.4; color: #E0E0E0;"><span style="flex: 0 0 auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8A8A8A;">{{e.date}}</span><span style="flex: 1; min-width: 0; overflow-wrap: anywhere;">{{e.text}}</span><button type="button" onClick="{{e.del}}" aria-label="{{e.delLabel}}" style="width: 44px; height: 44px; flex: 0 0 44px; margin: -8px -10px -8px 0; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: #8A8A8A;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></sc-for></section>
-      </div></sc-if>
-      <sc-if value="{{secPT}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;"><sc-for list="{{pt.tiles}}" as="tl" hint-placeholder-count="4"><div style="box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: #222222; border: 1px solid #2E2E2E; display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{tl.label}}</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px; color: #F5F5F5; overflow-wrap: anywhere;">{{tl.value}}</span></div></sc-for></div>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <section style="box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 12px;"><h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5;">{{pt.month}}</h2>
-            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #8A8A8A;"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;"><sc-for list="{{pt.cal}}" as="c" hint-placeholder-count="35"><span title="{{c.tip}}" style="height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; background: {{c.bg}}; color: {{c.fg}}; border: 1px solid {{c.bd}};">{{c.n}}</span></sc-for></div>
-            <button type="button" onClick="{{pt.toggleToday}}" aria-pressed="{{pt.doneToday}}" style="min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 500; background: {{pt.doneBg}}; color: {{pt.doneFg}}; border: 1px solid {{pt.doneBd}};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>{{pt.doneLabel}}</span></button>
-          </section>
-          <section style="box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 12px;"><h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5;">Notes</h2><sc-if value="{{pt.open}}" hint-placeholder-val="{{ false }}"><button type="button" class="lg-scrim" aria-label="Close" tabindex="-1" onClick="{{fabAction}}" style="position: fixed; inset: 0; z-index: 44; padding: 0; border: 0; cursor: default; background: rgba(0,0,0,0.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: lgFade 0.3s ease both;"></button><div class="lg-anim" id="hcomp" style="position: fixed; left: 12px; right: 12px; top: 56px; z-index: 45; max-height: calc(100vh - 190px); overflow-y: auto; box-sizing: border-box; padding: 14px; border-radius: 28px; background: rgba(46,46,46,0.55); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 18px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(255,255,255,0.05); transform-origin: 85% 100%; animation: lgIn 0.46s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; display: flex; flex-direction: column; gap: 10px;"><div style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 8px;"><sc-for list="{{pt.fields}}" as="f" hint-placeholder-count="2"><label style="display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{f.label}}</span><input type="text" aria-label="{{f.aria}}" value="{{f.val}}" onInput="{{f.on}}" onKeyDown="{{f.key}}" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 14px;"></label></sc-for></div><div style="display: flex; justify-content: flex-end; gap: 6px;"><button type="button" onClick="{{pt.cancel}}" style="height: 44px; padding: 0 14px; background: none; border: 0; cursor: pointer; font-size: 13.5px; color: #B5B5B5;">Cancel</button><button type="button" onClick="{{pt.submit}}" aria-label="Add entry" style="width: 44px; height: 44px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #EDEDED; color: #121212;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button></div></div></sc-if><sc-if value="{{pt.noRows}}" hint-placeholder-val="{{ true }}"><p style="font-size: 13.5px; color: #8A8A8A;">No entries yet.</p></sc-if><sc-for list="{{pt.rows}}" as="e" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 12px; padding-top: 6px; border-top: 1px solid #242424; font-size: 14px; line-height: 1.4; color: #E0E0E0;"><span style="flex: 0 0 auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8A8A8A;">{{e.date}}</span><span style="flex: 1; min-width: 0; overflow-wrap: anywhere;">{{e.text}}</span><button type="button" onClick="{{e.del}}" aria-label="{{e.delLabel}}" style="width: 44px; height: 44px; flex: 0 0 44px; margin: -8px -10px -8px 0; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: #8A8A8A;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></sc-for></section>
-        </div></div></sc-if>
-      <sc-if value="{{secRec}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;"><sc-for list="{{rc.tiles}}" as="tl" hint-placeholder-count="4"><div style="box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: #222222; border: 1px solid #2E2E2E; display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{tl.label}}</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px; color: #F5F5F5; overflow-wrap: anywhere;">{{tl.value}}</span></div></sc-for></div>
-        <section style="box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 12px;"><h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5;">Recovery</h2><sc-if value="{{rc.open}}" hint-placeholder-val="{{ false }}"><button type="button" class="lg-scrim" aria-label="Close" tabindex="-1" onClick="{{fabAction}}" style="position: fixed; inset: 0; z-index: 44; padding: 0; border: 0; cursor: default; background: rgba(0,0,0,0.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: lgFade 0.3s ease both;"></button><div class="lg-anim" id="hcomp" style="position: fixed; left: 12px; right: 12px; top: 56px; z-index: 45; max-height: calc(100vh - 190px); overflow-y: auto; box-sizing: border-box; padding: 14px; border-radius: 28px; background: rgba(46,46,46,0.55); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 18px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(255,255,255,0.05); transform-origin: 85% 100%; animation: lgIn 0.46s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; display: flex; flex-direction: column; gap: 10px;"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;"><sc-for list="{{rc.fields}}" as="f" hint-placeholder-count="2"><label style="display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{f.label}}</span><input type="text" aria-label="{{f.aria}}" value="{{f.val}}" onInput="{{f.on}}" onKeyDown="{{f.key}}" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 14px;"></label></sc-for></div><div style="display: flex; justify-content: flex-end; gap: 6px;"><button type="button" onClick="{{rc.cancel}}" style="height: 44px; padding: 0 14px; background: none; border: 0; cursor: pointer; font-size: 13.5px; color: #B5B5B5;">Cancel</button><button type="button" onClick="{{rc.submit}}" aria-label="Add entry" style="width: 44px; height: 44px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #EDEDED; color: #121212;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button></div></div></sc-if><sc-if value="{{rc.noRows}}" hint-placeholder-val="{{ true }}"><p style="font-size: 13.5px; color: #8A8A8A;">No entries yet.</p></sc-if><sc-for list="{{rc.rows}}" as="e" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 12px; padding-top: 6px; border-top: 1px solid #242424; font-size: 14px; line-height: 1.4; color: #E0E0E0;"><span style="flex: 0 0 auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8A8A8A;">{{e.date}}</span><span style="flex: 1; min-width: 0; overflow-wrap: anywhere;">{{e.text}}</span><button type="button" onClick="{{e.del}}" aria-label="{{e.delLabel}}" style="width: 44px; height: 44px; flex: 0 0 44px; margin: -8px -10px -8px 0; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: #8A8A8A;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></sc-for></section>
-      </div></sc-if>
+      
+      
+      
+      
       <sc-if value="{{isInfo}}" hint-placeholder-val="{{ false }}">
       <div style="margin-top: 12px; display: grid; grid-template-columns: {{lib.cols}}; gap: 12px; align-items: start;">
         <sc-if value="{{lib.showRail}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 14px;"><label style="display: flex; align-items: center; gap: 8px; height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; background: #1A1A1A; border: 1px solid #292929;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" aria-label="Search the library" placeholder="Search" value="{{lib.q}}" onInput="{{lib.onQ}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; background: none; border: 0; color: #F5F5F5; font-size: 14px;"></label><sc-if value="{{lib.choose}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px; border-radius: 12px; background: #1A1A1A; border: 1px solid #2E2E2E; display: flex; flex-direction: column; gap: 10px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">NEW NOTE IN</span><div style="display: flex; flex-wrap: wrap; gap: 8px;"><sc-for list="{{lib.chooseSecs}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 22px; cursor: pointer; font-size: 13.5px;  background: {{c.bg}}; color: {{c.fg}}; border: 1px solid {{c.bd}};"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 16px;"><path d="{{c.icon}}"></path></svg>{{c.name}}</button></sc-for></div><sc-if value="{{lib.hasChooseTopics}}" hint-placeholder-val="{{ false }}"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">TOPIC</span><div style="display: flex; flex-wrap: wrap; gap: 8px;"><sc-for list="{{lib.chooseTopics}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; cursor: pointer; font-size: 13.5px;  background: {{c.bg}}; color: {{c.fg}}; border: 1px solid {{c.bd}};">{{c.name}}</button></sc-for></div></sc-if></div></sc-if>
@@ -149,54 +94,37 @@ class Component extends DCLogic {
     const md = (k) => k.slice(5, 7) + '/' + k.slice(8, 10);
     const mondayOf = (str) => { const d = new Date(str + 'T00:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dk(d); };
     const num = (v) => { const n = parseFloat(String(v || '').replace(',', '.')); return isNaN(n) ? 0 : n; };
-    const r1 = (n) => String(Math.round(n * 10) / 10);
-    const paceOf = (km, min) => { if (!km || !min) return '—'; const p = min / km; let m = Math.floor(p), sec = Math.round((p - m) * 60); if (sec === 60) { m += 1; sec = 0; } return m + ':' + pad2(sec) + ' /km'; };
+    
+    
     const SECTIONS = [
       { name: 'New Testament', topics: ['New Testament'] },
       { name: 'Old Testament', topics: ['Old Testament'] }
     ];
     const tab = s.hTab || 'tracker';
-    const sec = tab === 'tracker' ? (s.hSec || '') : '';
-    const hf = s.hf || {};
+    const sec = ''; // the old Health sections are gone from this page
+    
     const he = s.hEntries || {};
     const lifts = s.hLifts || [];
-    const setEntries = (id, fn) => { const st = this.state || {}; this.setState({ hEntries: { ...(st.hEntries || {}), [id]: fn((st.hEntries || {})[id] || []) } }); };
-    const goSec = (id) => () => { this.setState({ hSec: id, hOpen: '' }); try { window.scrollTo(0, 0); } catch (e) {} };
+    
+    
     const weeks = [];
     { const m0 = new Date(mondayOf(todayStr) + 'T00:00:00'); for (let i = 7; i >= 0; i--) { const d = new Date(m0); d.setDate(d.getDate() - 7 * i); weeks.push(dk(d)); } }
-    const thisWk = weeks[7];
-    const mkBars = (items, H) => {
-      const totals = weeks.map((w) => items.reduce((n, e) => n + (mondayOf(e.date) === w ? e.val : 0), 0));
-      const mx = Math.max.apply(null, totals.concat([0]));
-      return {
-        empty: mx === 0, week: totals[7],
-        bars: weeks.map((w, i) => ({
-          h: mx ? Math.max(3, Math.round(totals[i] / mx * H)) + 'px' : '2px',
-          bg: i === 7 ? '#EDEDED' : '#5E5E5E', label: md(w), tip: w + ': ' + r1(totals[i])
-        }))
-      };
-    };
-    const tiles = (arr) => arr.map(([label, value]) => ({ label, value }));
-    const fieldsOf = (id, labels, submit) => labels.map((label, i) => ({
-      label: label.toUpperCase(), aria: id + ' ' + label, val: hf[id + '.' + i] || '',
-      on: (e) => this.setState({ hf: { ...((this.state || {}).hf || {}), [id + '.' + i]: e.target.value } }),
-      key: (e) => { if (e.key === 'Enter') submit(); }
-    }));
-    const getF = (id, n) => { const st = (this.state || {}).hf || {}; const o = []; for (let i = 0; i < n; i++) o.push((st[id + '.' + i] || '').trim()); return o; };
-    const clearF = (id, n) => { const c = {}; for (let i = 0; i < n; i++) c[id + '.' + i] = ''; return { ...((this.state || {}).hf || {}), ...c }; };
-    const rowsOf = (id, arr, show) => arr.slice().reverse().map((e) => ({
-      date: md(e.date), text: show(e), delLabel: 'Delete entry: ' + show(e),
-      del: () => setEntries(id, (a) => a.filter((x) => x.id !== e.id))
-    }));
-    const toggleOpen = (id) => () => this.setState({ hOpen: (this.state || {}).hOpen === id ? '' : id });
+    
+    
+    
+    
+    
+    
+    
+    
 
     // ---- lifts (shaped like a Hevy workout: exercise -> sets with a set type)
-    const SET_TYPES = ['Normal', 'Warm-up', 'Drop', 'Failure'];
-    const lfSets = s.lfSets || [{ t: 0, w: '', r: '' }];
+    
+    
     const working = (st) => st.t !== 1;
-    const vol = (st) => (working(st) ? num(st.w) * num(st.r) : 0);
-    const liftWk = lifts.filter((x) => mondayOf(x.date) === thisWk);
-    const liftBars = (H) => mkBars(lifts.map((x) => ({ date: x.date, val: x.sets.reduce((n, st) => n + vol(st), 0) })), H);
+    
+    
+    
     const exMap = {};
     lifts.forEach((x) => {
       const k = x.name.toLowerCase();
@@ -208,67 +136,22 @@ class Component extends DCLogic {
       });
       if (x.date > o.last) o.last = x.date;
     });
-    const exList = Object.keys(exMap).map((k) => exMap[k]).sort((a, b) => b.last.localeCompare(a.last)).map((o) => ({
-      name: o.name, sets: o.sets + (o.sets === 1 ? ' SET' : ' SETS'),
-      best: o.best ? 'BEST ' + (o.best.w || '0') + ' × ' + (o.best.r || '0') : '', last: md(o.last)
-    }));
-    const submitLift = () => {
-      const st = this.state || {};
-      const name = (st.lfName || '').trim();
-      const sets = (st.lfSets || [{ t: 0, w: '', r: '' }]).filter((x) => num(x.w) > 0 || num(x.r) > 0);
-      if (!name || !sets.length) return;
-      this.setState({ hLifts: [...(st.hLifts || []), { id: 'l' + Date.now(), date: todayStr, name, sets }], lfName: '', lfSets: [{ t: 0, w: '', r: '' }], hOpen: '' });
-    };
-    const setRows = lfSets.map((st, i) => ({
-      typeLabel: SET_TYPES[st.t], typeAria: 'Set ' + (i + 1) + ' type: ' + SET_TYPES[st.t] + '. Press to change.',
-      w: st.w, r: st.r, n: String(i + 1), canRemove: lfSets.length > 1,
-      cycle: () => this.setState({ lfSets: lfSets.map((x, j) => j === i ? { ...x, t: (x.t + 1) % SET_TYPES.length } : x) }),
-      onW: (e) => this.setState({ lfSets: lfSets.map((x, j) => j === i ? { ...x, w: e.target.value } : x) }),
-      onR: (e) => this.setState({ lfSets: lfSets.map((x, j) => j === i ? { ...x, r: e.target.value } : x) }),
-      remove: () => this.setState({ lfSets: lfSets.filter((_, j) => j !== i) })
-    }));
-    const liftHist = lifts.slice().reverse().map((x, i, arr) => ({
-      date: md(x.date), showDate: i === 0 || arr[i - 1].date !== x.date, name: x.name,
-      sets: x.sets.map((st, j) => ({ n: String(j + 1), type: SET_TYPES[st.t].toUpperCase(), text: (st.w || '0') + ' × ' + (st.r || '0') })),
-      delLabel: 'Delete ' + x.name,
-      del: () => this.setState({ hLifts: (this.state.hLifts || []).filter((y) => y.id !== x.id) })
-    }));
-    const lb = liftBars(110), lbs = liftBars(84);
-    const lf = {
-      tiles: tiles([
-        ['VOLUME', r1(liftWk.reduce((n, x) => n + x.sets.reduce((m, st) => m + vol(st), 0), 0))],
-        ['SESSIONS', String(new Set(liftWk.map((x) => x.date)).size)],
-        ['SETS', String(liftWk.reduce((n, x) => n + x.sets.filter(working).length, 0))],
-        ['EXERCISES', String(new Set(liftWk.map((x) => x.name.toLowerCase())).size)]
-      ]),
-      bars: lb.bars, chartEmpty: lb.empty, exList, hasEx: exList.length > 0, noEx: exList.length === 0,
-      open: s.hOpen === 'lifts', toggle: toggleOpen('lifts'), addRot: s.hOpen === 'lifts' ? '45deg' : '0deg',
-      name: s.lfName || '', onName: (e) => this.setState({ lfName: e.target.value }),
-      setRows, addSet: () => this.setState({ lfSets: [...lfSets, { t: 0, w: '', r: '' }] }),
-      submit: submitLift, cancel: () => this.setState({ hOpen: '', lfName: '', lfSets: [{ t: 0, w: '', r: '' }] }),
-      hist: liftHist, noHist: liftHist.length === 0
-    };
+    
+    
+    
+    
+    
+    
 
     // ---- runs
-    const runs = he.runs || [];
-    const runWk = runs.filter((x) => mondayOf(x.date) === thisWk);
-    const submitRun = () => {
-      const [d, t] = getF('runs', 2);
-      if (!num(d)) return;
-      setEntries('runs', (a) => [...a, { id: 'r' + Date.now(), date: todayStr, dist: num(d), time: num(t) }]);
-      this.setState({ hf: clearF('runs', 2), hOpen: '' });
-    };
-    const rb = mkBars(runs.map((x) => ({ date: x.date, val: x.dist })), 110), rbs = mkBars(runs.map((x) => ({ date: x.date, val: x.dist })), 84);
-    const wkKm = runWk.reduce((n, x) => n + x.dist, 0);
-    const wkMin = runWk.filter((x) => x.time).reduce((n, x) => n + x.time, 0);
-    const wkKmT = runWk.filter((x) => x.time).reduce((n, x) => n + x.dist, 0);
-    const rn = {
-      tiles: tiles([['DISTANCE', r1(wkKm) + ' km'], ['RUNS', String(runWk.length)], ['AVG PACE', paceOf(wkKmT, wkMin)], ['LONGEST', runs.length ? r1(Math.max.apply(null, runs.map((x) => x.dist))) + ' km' : '—']]),
-      bars: rb.bars, chartEmpty: rb.empty,
-      open: s.hOpen === 'runs', toggle: toggleOpen('runs'), addRot: s.hOpen === 'runs' ? '45deg' : '0deg',
-      fields: fieldsOf('runs', ['Distance (km)', 'Time (min)'], submitRun), submit: submitRun, cancel: () => this.setState({ hOpen: '' }),
-      rows: rowsOf('runs', runs, (e) => r1(e.dist) + ' km' + (e.time ? ' · ' + r1(e.time) + ' min · ' + paceOf(e.dist, e.time) : '')), noRows: runs.length === 0
-    };
+    
+    
+    
+    
+    
+    
+    
+    
 
     // ---- physical therapy (a habit with notes)
     const pts = he.pt || [];
@@ -277,9 +160,9 @@ class Component extends DCLogic {
     const dayBefore = (k, n) => { const d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() - n); return dk(d); };
     let streak = 0; { let k = ptDates[todayStr] ? todayStr : dayBefore(todayStr, 1); while (ptDates[k]) { streak += 1; k = dayBefore(k, 1); } }
     let best = 0; { let run = 0, prev = ''; Object.keys(ptDates).sort().forEach((k) => { run = prev && dayBefore(k, 1) === prev ? run + 1 : 1; prev = k; if (run > best) best = run; }); }
-    const doneToday = !!ptDates[todayStr];
+    
     const dots = []; for (let i = 13; i >= 0; i--) { const k = dayBefore(todayStr, i); dots.push({ bg: ptDates[k] ? '#EDEDED' : 'transparent', bd: ptDates[k] ? '#EDEDED' : '#454545', tip: k }); }
-    const last14 = dots.filter((x) => x.bg !== 'transparent').length;
+    
     const first = new Date(nowD.getFullYear(), nowD.getMonth(), 1);
     const lead = (first.getDay() + 6) % 7;
     const dim = new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate();
@@ -291,57 +174,18 @@ class Component extends DCLogic {
       const on = !!ptDates[k];
       cal.push({ n: String(n), tip: k, bg: on ? '#EDEDED' : 'transparent', fg: on ? '#121212' : (k === todayStr ? '#F5F5F5' : '#A8A8A8'), bd: on ? '#EDEDED' : (k === todayStr ? '#8A8A8A' : '#2E2E2E') });
     }
-    const toggleToday = () => setEntries('pt', (a) => a.some((x) => x.date === todayStr) ? a.filter((x) => x.date !== todayStr) : [...a, { id: 'p' + Date.now(), date: todayStr, text: 'Done' }]);
-    const submitPt = () => {
-      const [note] = getF('pt', 1);
-      if (!note) return;
-      setEntries('pt', (a) => [...a.filter((x) => x.date !== todayStr), { id: 'p' + Date.now(), date: todayStr, text: note }]);
-      this.setState({ hf: clearF('pt', 1), hOpen: '' });
-    };
-    const pt = {
-      tiles: tiles([['STREAK', streak + (streak === 1 ? ' day' : ' days')], ['THIS MONTH', String(pts.filter((x) => x.date.slice(0, 7) === monthKey).length)], ['BEST STREAK', best + (best === 1 ? ' day' : ' days')]]),
-      doneToday, doneLabel: doneToday ? 'Done today' : 'Mark Done',
-      doneBg: doneToday ? '#EDEDED' : '#222222', doneFg: doneToday ? '#121212' : '#D8D8D8', doneBd: doneToday ? '#EDEDED' : '#333',
-      toggleToday, dots, count: last14 ? last14 + '/14 DAYS' : 'NO DAYS YET',
-      cal, month: nowD.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-      open: s.hOpen === 'pt', toggle: toggleOpen('pt'), addRot: s.hOpen === 'pt' ? '45deg' : '0deg',
-      fields: fieldsOf('pt', ['Note'], submitPt), submit: submitPt, cancel: () => this.setState({ hOpen: '' }),
-      rows: rowsOf('pt', pts, (e) => e.text), noRows: pts.length === 0
-    };
+    
+    
+    
 
     // ---- recovery (as is)
-    const recs = he.rec || [];
-    const submitRec = () => {
-      const [f, n] = getF('rec', 2);
-      if (!f) return;
-      setEntries('rec', (a) => [...a, { id: 'c' + Date.now(), date: todayStr, feeling: f, notes: n }]);
-      this.setState({ hf: clearF('rec', 2), hOpen: '' });
-    };
-    const rc = {
-      tiles: tiles([['ENTRIES', String(recs.length)], ['THIS MONTH', String(recs.filter((x) => x.date.slice(0, 7) === monthKey).length)], ['LAST', recs.length ? md(recs[recs.length - 1].date) : '—']]),
-      open: s.hOpen === 'rec', toggle: toggleOpen('rec'), addRot: s.hOpen === 'rec' ? '45deg' : '0deg',
-      fields: fieldsOf('rec', ['Feeling', 'Notes'], submitRec), submit: submitRec, cancel: () => this.setState({ hOpen: '' }),
-      rows: rowsOf('rec', recs, (e) => e.feeling + (e.notes ? ' — ' + e.notes : '')), noRows: recs.length === 0,
-      lastLine: recs.length ? md(recs[recs.length - 1].date) + ' · ' + recs[recs.length - 1].feeling : ''
-    };
+    
+    
+    
 
     // ---- tracker summary cards
-    const cnt = (n, one, many, none) => n ? n + (n === 1 ? one : many) : none;
-    const cards = [
-      { id: 'lifts', name: 'Lifts', icon: 'Lifts', path: 'Tracker/Lifts', chart: true, source: 'HEVY', unit: 'VOLUME', week: r1(lb.week), bars: lbs.bars, count: cnt(lifts.length, ' EXERCISE LOGGED', ' EXERCISES LOGGED', 'NO WORKOUTS YET') },
-      { id: 'runs', name: 'Runs', icon: 'Runs', path: 'Tracker/Runs', chart: true, source: 'STRAVA', unit: 'KM', week: r1(rb.week), bars: rbs.bars, count: cnt(runs.length, ' RUN', ' RUNS', 'NO RUNS YET') },
-      { id: 'pt', name: 'Physical Therapy', icon: 'PT', path: 'Tracker/Physical Therapy', habit: true, count: pt.count },
-      { id: 'rec', name: 'Recovery', icon: 'Recovery', path: 'Tracker/Recovery Tracker', plain: true, count: cnt(recs.length, ' ENTRY', ' ENTRIES', 'NO ENTRIES YET') }
-    ].map((c) => ({
-      name: c.name, title: '1 Human/11 Health/' + c.path, open: goSec(c.id), openLabel: 'Open ' + c.name,
-      isLifts: c.icon === 'Lifts', isRuns: c.icon === 'Runs', isPT: c.icon === 'PT', isRecovery: c.icon === 'Recovery',
-      isChart: !!c.chart, isHabit: !!c.habit, isPlain: !!c.plain, countText: c.count,
-      hasSource: !!c.source, source: (c.source || '') + ' · NOT CONNECTED',
-      sourceTip: 'Entries will sync from ' + (c.source || '') + ' once the app is connected.',
-      thisWeek: c.week || '', unit: c.unit || '', bars: c.bars || [],
-      dots, doneToday, doneLabel: pt.doneLabel, doneBg: pt.doneBg, doneFg: pt.doneFg, doneBd: pt.doneBd, toggleToday,
-      lastLine: rc.lastLine, hasLast: !!rc.lastLine
-    }));
+    
+    
     // library (Information) — notes filed under the topic folders, shaped like the vault's Note template (title, body, tags). Session-only until the vault write-back exists.
     const WIDE = false;
     const libQ = s.libQ || '';
@@ -456,7 +300,7 @@ class Component extends DCLogic {
     // ---- redesigned Spiritual tracker ----
     const sd = s.spData || null;
     const spDays = (sd && sd.days) || [];
-    const spPast = spDays.map((d) => (d.on ? 1 : 0));
+    
     const spToday = spDays.length ? spDays[spDays.length - 1] : { prayer: false, reflection: false, scripture: false };
     const spRead = sd && sd.reading;
     const spVerse = sd && sd.memorize;
@@ -495,15 +339,15 @@ class Component extends DCLogic {
     const fabIsOpen = fabSec ? s.hOpen === sec : !!s.libChoose;
     const showComposer = () => setTimeout(() => { try { const el = document.getElementById('hcomp'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 80);
     return {
-      tabOpts, sp, lib, cards, lf, rn, pt, rc,
+      tabOpts, sp, lib,     
       fabZ: fabIsOpen ? 46 : 20, fabShow: fabSec || fabInfo, fabLabel: fabSec ? 'Add to ' + SECNAME[sec] : 'Add a note', fabOpen: fabIsOpen, fabRot: fabIsOpen ? '45deg' : '0deg',
       fabAction: () => { if (fabSec) { const opening = (this.state || {}).hOpen !== sec; this.setState({ hOpen: opening ? sec : '' }); if (opening) showComposer(); } else addNote(); },
-      showMain: !sec, secView: !!sec, secTitle: SECNAME[sec] || '',
-      secLifts: sec === 'lifts', secRuns: sec === 'runs', secPT: sec === 'pt', secRec: sec === 'rec',
-      secSource: sec === 'lifts' ? 'HEVY · NOT CONNECTED' : sec === 'runs' ? 'STRAVA · NOT CONNECTED' : '', hasSecSource: sec === 'lifts' || sec === 'runs',
-      closeSec: () => { this.setState({ hSec: '', hOpen: '' }); try { window.scrollTo(0, 0); } catch (e) {} },
+      showMain: !sec,  
+         
+       
+      
       isTracker: tab === 'tracker' && !sec, isInfo: tab === 'info',
-      noMenu: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+      
     };
   }
 }
