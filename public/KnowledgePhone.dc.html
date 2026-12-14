@@ -442,6 +442,7 @@ class Component extends DCLogic {
     const paceOf = (km, min) => { if (!km || !min) return '—'; const p = min / km; let m = Math.floor(p), sec = Math.round((p - m) * 60); if (sec === 60) { m += 1; sec = 0; } return m + ':' + pad2(sec) + ' /km'; };
     const SECTIONS = [
       { name: 'Journal', topics: ['Journal'] },
+      { name: 'Rough', topics: ['Rough'] },
       { name: 'College', topics: ['CA 2', 'CA 3', 'CDI 3C', 'CDI 4C', 'CDI 5C', 'Criminology 5', 'Criminology 7', 'FORENSIC 4C', 'FORENSIC 5C', 'LEA 4N', 'CDI 6C', 'CDI 7', 'CDI 8N', 'CLJ 6', 'Criminology 6', 'Criminology 8', 'FL 100', 'Forensic 6C'] },
       { name: 'Languages', topics: ['Japanese', 'Latin'] },
       { name: 'Self-Study', topics: ['AI', 'Biology', 'Chemistry', 'Computer Science', 'Analytics', 'Google Ads', 'Google Marketing Platform', 'Local & Other', 'Workspace & AI', 'Mathematics', 'Physics', 'Sales'] },
@@ -658,7 +659,9 @@ class Component extends DCLogic {
     const pickAll = () => this.setState({ libSec: '', libTopic: '', libYear: '', libNote: '', libChoose: false, libSecMenu: false, libTopicMenu: false, libView: 'list' });
     const openMap = s.libOpenSecs || {};
     const ICON_OF = {"All notes": "M12 2 2 7l10 5 10-5-10-5Z M2 17l10 5 10-5 M2 12l10 5 10-5", "Journal": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z", "College": "m22 10-10-5-10 5 10 5 10-5Z M6 12v5c3 3 9 3 12 0v-5", "Languages": "m5 8 6 6 M4 14l6-6 2-3 M2 5h12 M7 2h1 m22 22-5-10-5 10 M14 18h6", "Self-Study": "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5 M9 18h6 M10 22h4", "Resources": "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z", "People": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8", "Places": "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6", "Programs": "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 2h6v4H9z M9 12h6 M9 16h6", "Performance": "M22 12h-4l-3 9L9 3l-3 9H2", "Recovery": "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z", "Grappling": "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", "Striking": "M13 2 3 14h9l-1 8 10-12h-9l1-8Z", "Weaponry": "M14.5 17.5 3 6V3h3l11.5 11.5 M13 19l6-6 M16 16l4 4 M19 21l2-2", "Hybrid Styles": "M6 3v12 M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M18 9a9 9 0 0 1-9 9", "New Testament": "M12 2v20 M5 8h14", "Old Testament": "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"};
+    const getPinsRaw = () => { try { return JSON.parse(localStorage.getItem('lifeos.pins') || '[]'); } catch (e) { return []; } };
     const rail = [{ isHead: false, isTopic: true, name: 'All notes', count: ncount(() => true), padL: '12px', hasChev: false, rot: '0deg', toggle: () => {}, ...chipSty(!secSel), pick: pickAll }];
+    rail.push({ isHead: false, isTopic: true, name: 'Pinned', count: String(libNotes.filter((n) => !isBlank(n) && getPinsRaw().indexOf(n.section + '/' + n.topic + '/' + n.title) >= 0).length), padL: '12px', hasChev: false, rot: '0deg', toggle: () => {}, ...chipSty(secSel === 'Pinned'), pick: () => this.setState({ libSec: 'Pinned', libTopic: '', libYear: '', libNote: '', libChoose: false, libSecMenu: false, libTopicMenu: false, libView: 'list' }) });
     SECTIONS.forEach((sc) => {
       const open = !!openMap[sc.name];
       const multi = sc.topics.length > 1;
@@ -698,8 +701,8 @@ class Component extends DCLogic {
     const rows = []; let lastG = '';
     if (heads && secSel !== 'Pinned') { const pn = list.filter((n) => pinSet.has(pinKey(n))); if (pn.length) { rows.push({ isHead: true, isNote: false, name: 'PINNED' }); pn.forEach((n) => rows.push({ isHead: false, isNote: true, ...mkCard(n) })); list = list.filter((n) => !pinSet.has(pinKey(n))); } }
     list.forEach((n) => { if (heads) { const g = grpOf(tOf(n)); if (g !== lastG) { rows.push({ isHead: true, isNote: false, name: g }); lastG = g; } } rows.push({ isHead: false, isNote: true, ...mkCard(n) }); });
-    const tabNames = ['All', 'Pinned', 'Journal', 'More'];
-    const tabs = tabNames.map((name, idx) => { const on = name === 'More' ? (!!secSel && secSel !== 'Pinned' && secSel !== 'Journal') : (name === 'All' && !secSel) || name === secSel; return { name, label: (name === 'More' && on ? secSel : name).toUpperCase(), sep: idx ? '\u00b7' : '', on, fg: on ? '#F5F5F5' : '#8A8A8A', fw: on ? 700 : 400, pick: () => name === 'All' ? pickAll() : name === 'More' ? this.setState({ libSheet: 'browse' }) : this.setState({ libSec: name, libTopic: '', libYear: '', libNote: '', libChoose: false, libTopicMenu: false, libSecMenu: false, libView: 'list' }) }; });
+    const tabNames = ['All', 'Rough', 'Journal', 'More'];
+    const tabs = tabNames.map((name, idx) => { const on = name === 'More' ? (!!secSel && secSel !== 'Rough' && secSel !== 'Journal') : (name === 'All' && !secSel) || name === secSel; return { name, label: (name === 'More' && on ? secSel : name).toUpperCase(), sep: idx ? '\u00b7' : '', on, fg: on ? '#F5F5F5' : '#8A8A8A', fw: on ? 700 : 400, pick: () => name === 'All' ? pickAll() : name === 'More' ? this.setState({ libSheet: 'browse' }) : this.setState({ libSec: name, libTopic: '', libYear: '', libNote: '', libChoose: false, libTopicMenu: false, libSecMenu: false, libView: 'list' }) }; });
     const crumbTxt = (s.libTopic || yearSel || '').toUpperCase();
     const nNotes = rows.filter((r) => r.isNote).length;
     const sheetKind = s.libSheet || '';
@@ -754,9 +757,9 @@ class Component extends DCLogic {
     const addNote = () => {
       if (topicSel && !inMenu) { createNote(secSel, topicSel); return; }
       let ls = '', lt = ''; try { const pr = (localStorage.getItem('lifeos.lastNew') || '').split('|'); ls = pr[0]; lt = pr[1]; } catch (e) {}
-      const okPair = (a, b) => SECTIONS.some((x) => x.name === a && x.name !== 'Journal' && x.topics.indexOf(b) >= 0);
-      if (secSel && secSel !== 'Pinned' && secSel !== 'Journal') { const ts = topicsOf(secSel); createNote(secSel, ls === secSel && okPair(ls, lt) ? lt : ts[0]); return; }
-      if (okPair(ls, lt)) createNote(ls, lt); else createNote('Resources', 'Articles');
+      const okPair = (a, b) => SECTIONS.some((x) => x.name === a && x.name !== 'Journal' && x.name !== 'Rough' && x.topics.indexOf(b) >= 0);
+      if (secSel && secSel !== 'Pinned' && secSel !== 'Journal' && secSel !== 'Rough') { const ts = topicsOf(secSel); createNote(secSel, ls === secSel && okPair(ls, lt) ? lt : ts[0]); return; }
+      createNote('Rough', 'Rough');   // a plain + is a rough note: it goes to 01 Inbox and gets filed later
     };
     const addFiles = (e) => {
       const list = Array.from((e.target && e.target.files) || []);

@@ -503,6 +503,7 @@ class Component extends DCLogic {
     const r1 = (n) => String(Math.round(n * 10) / 10);
     const paceOf = (km, min) => { if (!km || !min) return '—'; const p = min / km; let m = Math.floor(p), sec = Math.round((p - m) * 60); if (sec === 60) { m += 1; sec = 0; } return m + ':' + pad2(sec) + ' /km'; };
     const SECTIONS = [
+      { name: 'Rough', topics: ['Rough'] },
       { name: 'Journal', topics: ['Journal'] },
       { name: 'College', topics: ['CA 2', 'CA 3', 'CDI 3C', 'CDI 4C', 'CDI 5C', 'Criminology 5', 'Criminology 7', 'FORENSIC 4C', 'FORENSIC 5C', 'LEA 4N', 'CDI 6C', 'CDI 7', 'CDI 8N', 'CLJ 6', 'Criminology 6', 'Criminology 8', 'FL 100', 'Forensic 6C'] },
       { name: 'Languages', topics: ['Japanese', 'Latin'] },
