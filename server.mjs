@@ -88,7 +88,7 @@ async function api(req, res, url) {
   if (p === '/api/train/summary' && m === 'GET') return json(res, 200, trainSummary(Number(q.get('weeks')) || 17));
   if (p === '/api/gymimport/run' && m === 'POST') return json(res, 200, gymImportRun({ repair: q.get('repair') }));
   if (p === '/api/gitsync/status' && m === 'GET') return json(res, 200, await gitStatus());
-  if (p === '/api/gitsync/run' && m === 'POST') return json(res, 200, await gitSyncRun());
+  if (p === '/api/gitsync/run' && m === 'POST') return json(res, 200, await gitSyncRun({ confirm: q.get('confirm') === '1' }));
   if (p === '/api/voice/native' && m === 'GET') { const st = nativeStatus(); if (st.ok) nativeWarm(); return json(res, 200, st); }
   if (p === '/api/voice/stt' && m === 'POST') return json(res, 200, await nativeStt(await readRaw(req, 4_000_000)));
   if (p === '/api/voice/tts' && m === 'POST') { const r = await nativeTts(await readBody(req, 20_000)); return send(res, 200, r.buf, { 'Content-Type': 'application/octet-stream', 'X-Sample-Rate': String(r.sampleRate) }); }
