@@ -182,7 +182,7 @@ function serveStatic(req, res, url) {
   // no-cache = the app asks again every time (so a page that was updated is never shown from an old copy), but with an ETag the answer is a tiny 304
   // when nothing changed (no re-download, and the browser can keep its compiled copy of the scripts), and big text files are sent gzipped.
   const base = path.basename(abs);
-  const themed = (base.endsWith('.html') || /^(support|vsync|noteed|agent|dock)\.js$/.test(base));
+  const themed = (base.endsWith('.html') || base === 'shell.css' || /^(support|vsync|noteed|agent|dock)\.js$/.test(base));
   const light = themed && themeOf(req) === 'light';
   const st = fs.statSync(abs);
   const tag = '"' + st.mtimeMs.toString(36) + '-' + st.size.toString(36) + (light ? '-L' + BOOT : '') + '"';
