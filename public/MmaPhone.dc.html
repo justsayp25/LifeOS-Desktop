@@ -78,39 +78,7 @@
 
   <!-- QUICK CAPTURE -->
   <!-- AGENT BUTTON -->
-  <button type="button" aria-label="Open agent (hold to talk)" aria-expanded="{{chatOpen}}" onClick="{{agentClick}}" onPointerDown="{{agentDown}}" onPointerUp="{{agentUp}}" onPointerCancel="{{agentUp}}" onContextMenu="{{noMenu}}" style="position: absolute; left: 50%; margin-left: -26px; bottom: 22px; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #000000; border: 1.5px solid {{agentRing}}; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 6px 18px rgba(0,0,0,0.6); z-index: 30;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #F5F5F5;"></span></button>
 
-  <sc-if value="{{chatOpen}}" hint-placeholder-val="{{ false }}">
-  <section aria-label="Agent" class="ag-anim" style="transform-origin: 50% 100%; animation: agIn 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; position: absolute; left: 12px; right: 12px; top: 56px; bottom: 96px; display: flex; flex-direction: column; box-sizing: border-box; border-radius: 20px; background: #1A1A1A; border: 1px solid #2E2E2E; box-shadow: 0 16px 48px rgba(0,0,0,0.6); z-index: 25; overflow: hidden;">
-    <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 16px; border-bottom: 1px solid #262626;">
-      <span style="display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: #F5F5F5;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F5F5F5;"></span>Agent</span>
-      <button type="button" onClick="{{closeChat}}" aria-label="Close agent" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: #B5B5B5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
-    </div>
-    <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
-      <sc-if value="{{noMsgs}}" hint-placeholder-val="{{ true }}">
-        <div style="margin: auto 0; display: flex; flex-direction: column; gap: 12px;">
-          <p style="font-size: 14px; line-height: 1.5; color: #A8A8A8;">Ask Claude about your day, tasks and habits. It can't read your vault yet.</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <sc-for list="{{prompts}}" as="q" hint-placeholder-count="3">
-              <button type="button" onClick="{{q.pick}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; background: #222222; border: 1px solid #333; cursor: pointer; font-size: 13px; color: #D0D0D0;">{{q.text}}</button>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-      <sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
-        <div style="align-self: {{m.align}}; max-width: 85%; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.45; background: {{m.bg}}; color: {{m.fg}}; white-space: pre-wrap; overflow-wrap: anywhere;">{{m.text}}</div>
-      </sc-for>
-    </div>
-    <sc-if value="{{voiceNote}}" hint-placeholder-val="{{ false }}">
-      <p style="padding: 0 16px 8px; font-size: 12.5px; color: #B5B5B5;">{{voiceNote}}</p>
-    </sc-if>
-    <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid #262626;">
-      <input type="text" aria-label="Message the agent" placeholder="{{placeholder}}" value="{{draft}}" onInput="{{onDraft}}" onKeyDown="{{onDraftKey}}" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 14px;">
-      <button type="button" onClick="{{toggleMic}}" aria-label="Voice input" aria-pressed="{{listening}}" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: {{micBg}}; border: 1px solid #333; color: {{micFg}};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
-      <button type="button" onClick="{{sendMsg}}" aria-label="Send" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #EDEDED; border: 0; color: #121212;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
-    </div>
-  </section>
-  </sc-if>
 
   <!-- BOTTOM TABS -->
   <sc-if value="{{fabShow}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{fabAction}}" aria-label="{{fabLabel}}" aria-expanded="{{fabOpen}}" style="position: absolute; right: 16px; bottom: 96px; width: 52px; height: 52px; border: 1px solid #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #222222; color: #D8D8D8; box-shadow: 0 6px 18px rgba(0,0,0,0.6); z-index: {{fabZ}};"><svg style="transform: rotate({{fabRot}}); transition: transform 0.15s;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button></sc-if>
@@ -532,14 +500,6 @@ class Component extends DCLogic {
     const chooseSecs = SECTIONS.map((sc) => ({ name: sc.name, icon: ICON_OF[sc.name] || '', ...(chooseSec === sc.name ? { bg: '#2E2E2E', fg: '#F5F5F5', bd: '#555' } : { bg: '#222222', fg: '#D0D0D0', bd: '#333' }), pick: () => { if (sc.topics.length === 1) createNote(sc.name, sc.topics[0]); else this.setState({ libChooseSec: sc.name }); } }));
     const chooseTopics = chooseSec ? topicsOf(chooseSec).map((t) => ({ name: t, bg: '#222222', fg: '#D0D0D0', bd: '#333', pick: () => createNote(chooseSec, t) })) : [];
     const addNote = () => { const st = this.state || {}; if (topicSel && !inMenu) createNote(secSel, topicSel); else this.setState({ libChoose: !st.libChoose, libChooseSec: '' }); };
-    const addFiles = (e) => {
-      const list = Array.from((e.target && e.target.files) || []);
-      const add = list.filter((f) => /^image\//.test(f.type) || f.type === 'application/pdf' || /\.pdf$/i.test(f.name)).map((f, i) => ({
-        id: 'f' + Date.now() + i, name: f.name, kind: /^image\//.test(f.type) ? 'image' : 'pdf', url: URL.createObjectURL(f), file: f, inline: !!e.inline
-      }));
-      try { e.target.value = ''; } catch (err) {}
-      if (add.length) setNotes((a) => a.map((n) => n.id === noteId ? { ...n, files: [...(n.files || []), ...add] } : n));
-    };
     const lib = {
       showRail, showMain, rail: rail.map((r) => { const d = r.padL === '12px' ? ICON_OF[r.name] : ''; return { ...r, hasIcon: !!d, icon: d || '' }; }), q: libQ, onQ: (e) => this.setState({ libQ: e.target.value, libNote: '' }),
       title, inReader, inList: !inReader, create: addNote,
@@ -627,59 +587,6 @@ class Component extends DCLogic {
     const fabInfo = tab === 'info' && lib.canAdd;
     const fabIsOpen = fabSec ? s.hOpen === sec : !!s.libChoose;
     const showComposer = () => setTimeout(() => { try { const el = document.getElementById('hcomp'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 80);
-    // agent
-    const chatOpen = !!s.chatOpen;
-    const listening = !!s.listening;
-    const msgs = (s.msgs || []).map((m) => ({
-      text: m.text,
-      align: m.role === 'user' ? 'flex-end' : 'flex-start',
-      bg: m.role === 'user' ? '#EDEDED' : '#222222',
-      fg: m.role === 'user' ? '#121212' : '#B5B5B5'
-    }));
-    const prompts = ["What's due today?", 'Plan my day', 'Summarize this week'].map((text) => ({
-      text, pick: () => this.setState({ draft: text })
-    }));
-    const agentCtx = () => {
-      const out = [];
-      try { out.push('Today is ' + new Date().toDateString() + '. Page open: ' + ((typeof document !== 'undefined' && document.title) || 'LifeOS') + '.'); } catch (e) {}
-      try { if (typeof habits !== 'undefined') out.push('Habits today: ' + habits.map((h) => h.name + (h.done ? ' (done)' : ' (not yet)')).join(', ') + '.'); } catch (e) {}
-      try { if (typeof taskGroups !== 'undefined') out.push('Tasks: ' + (taskGroups.length ? taskGroups.map((g) => g.label + ': ' + g.items.map((t) => t.title).join('; ')).join(' | ') : 'none') + '.'); } catch (e) {}
-      try { if (typeof perf !== 'undefined' && perf.overall) out.push('Performance: overall ' + perf.overall.text + '/5 (' + perf.overall.delta + '); ' + perf.cards.map((c) => c.name + ' ' + c.score + ' ' + c.hab).join('; ') + '; reviews saved: ' + perf.count + '.'); } catch (e) {}
-      return out.join('\n');
-    };
-    const sendMsg = async () => {
-      const st = this.state || {};
-      const text = (st.draft || '').trim();
-      if (!text) return;
-      if ((st.msgs || []).some((m) => m.pending)) return;
-      const prompt = "My LifeOS vault is attached. Before anything else, read AGENTS.md at its root and follow it. Then read whatever else you need from the vault. Never invent data. My request: " + text;
-      this.setState({ msgs: [...(st.msgs || []), { role: 'user', text }, { role: 'agent', text: 'Reading your vault\u2026', pending: true }], draft: '', thinking: false });
-      const done = (reply) => { const cur = ((this.state && this.state.msgs) || []).slice(); const k = cur.findIndex((m) => m.pending); const msg = { role: 'agent', text: reply }; if (k >= 0) cur[k] = msg; else cur.push(msg); this.setState({ msgs: cur }); };
-      const live = (t, status) => { const cur = ((this.state && this.state.msgs) || []).slice(); const k = cur.findIndex((m) => m.pending); if (k < 0) return; const nt = t || (status ? status + '\u2026' : ''); if (!nt || cur[k].text === nt) return; cur[k] = { ...cur[k], text: nt }; this.setState({ msgs: cur }); };
-      if (window.vault && window.vault.ask) window.vault.ask(text, prompt, done, { onText: live }); else done('The vault is not connected, so I cannot read it. Start the LifeOS server and refresh.');
-    };
-    const startVoice = () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { this.setState({ chatOpen: true, voiceNote: "Voice input isn't available in this view." }); return; }
-      try {
-        const rec = new SR();
-        rec.interimResults = true;
-        rec.continuous = true;
-        rec.onresult = (e) => {
-          let t = '';
-          for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-          this.setState({ draft: t });
-        };
-        rec.onend = () => this.setState({ listening: false });
-        rec.onerror = () => this.setState({ listening: false, voiceNote: "Couldn't use the microphone here." });
-        this._rec = rec;
-        rec.start();
-        this.setState({ chatOpen: true, listening: true, voiceNote: '' });
-      } catch (err) {
-        this.setState({ chatOpen: true, voiceNote: "Couldn't use the microphone here." });
-      }
-    };
-    const stopVoice = () => { try { if (this._rec) this._rec.stop(); } catch (err) {} this.setState({ listening: false }); };
     // long-press menu on the bottom island
     const NAVS = {
       home: ['HOME', [['Tasks', 'TasksPhone.dc.html'], ['Calendar', 'CalendarPhone.dc.html'], ['Projects', 'ProjectsPhone.dc.html']]],
@@ -707,32 +614,7 @@ class Component extends DCLogic {
       secSource: sec === 'lifts' ? 'HEVY · NOT CONNECTED' : sec === 'runs' ? 'STRAVA · NOT CONNECTED' : '', hasSecSource: sec === 'lifts' || sec === 'runs',
       closeSec: () => { this.setState({ hSec: '', hOpen: '' }); try { window.scrollTo(0, 0); } catch (e) {} },
       isTracker: tab === 'tracker' && !sec, isInfo: tab === 'info',
-      chatOpen, listening, msgs, prompts, sendMsg,
-      noMsgs: msgs.length === 0,
-      draft: s.draft || '', voiceNote: s.voiceNote || '',
-      placeholder: listening ? 'Listening…' : 'Ask your vault',
-      agentRing: listening ? '#F5F5F5' : '#3A3A3A',
-      micBg: listening ? '#EDEDED' : '#222222',
-      micFg: listening ? '#121212' : '#D0D0D0',
-      closeChat: () => { stopVoice(); this.setState({ chatOpen: false }); },
-      onDraft: (e) => this.setState({ draft: e.target.value }),
-      onDraftKey: (e) => { if (e.key === 'Enter') sendMsg(); },
-      toggleMic: () => ((this.state || {}).listening ? stopVoice() : startVoice()),
       noMenu: (e) => { if (e && e.preventDefault) e.preventDefault(); },
-      agentDown: () => {
-        this._long = false;
-        clearTimeout(this._lp);
-        this._lp = setTimeout(() => { this._long = true; startVoice(); }, 550);
-      },
-      agentUp: () => {
-        clearTimeout(this._lp);
-        if (this._long) stopVoice();
-      },
-      agentClick: () => {
-        if (this._long) { this._long = false; return; }
-        const st = this.state || {};
-        if (st.chatOpen) { stopVoice(); this.setState({ chatOpen: false }); } else this.setState({ chatOpen: true });
-      },
     };
   }
 }

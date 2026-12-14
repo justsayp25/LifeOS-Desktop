@@ -390,6 +390,7 @@
     const start = () => { vault.ready.then(() => boot(), () => boot()); };
     sc.onload = start; sc.onerror = start; document.head.appendChild(sc);
     try { const ne = document.createElement('script'); ne.src = '/noteed.js'; document.head.appendChild(ne); } catch (e) {}
+    try { const ag = document.createElement('script'); ag.src = '/agent.js'; document.head.appendChild(ag); } catch (e) {}
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
