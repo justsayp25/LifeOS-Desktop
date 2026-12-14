@@ -758,6 +758,14 @@ class Component extends DCLogic {
       if (secSel && secSel !== 'Pinned' && secSel !== 'Journal') { const ts = topicsOf(secSel); createNote(secSel, ls === secSel && okPair(ls, lt) ? lt : ts[0]); return; }
       if (okPair(ls, lt)) createNote(ls, lt); else createNote('Resources', 'Articles');
     };
+    const addFiles = (e) => {
+      const list = Array.from((e.target && e.target.files) || []);
+      const add = list.filter((f) => /^image\//.test(f.type) || f.type === 'application/pdf' || /\.pdf$/i.test(f.name)).map((f, i) => ({
+        id: 'f' + Date.now() + i, name: f.name, kind: /^image\//.test(f.type) ? 'image' : 'pdf', url: URL.createObjectURL(f), file: f, inline: !!e.inline
+      }));
+      try { e.target.value = ''; } catch (err) {}
+      if (add.length) setNotes((a) => a.map((n) => n.id === noteId ? { ...n, files: [...(n.files || []), ...add] } : n));
+    };
     const lib = {
       showRail, showMain, rail: rail.map((r) => { const d = r.padL === '12px' ? ICON_OF[r.name] : ''; return { ...r, hasIcon: !!d, icon: d || '' }; }), q: libQ, onQ: (e) => this.setState({ libQ: e.target.value, libNote: '' }),
       title, inReader, inList: !inReader, create: addNote,

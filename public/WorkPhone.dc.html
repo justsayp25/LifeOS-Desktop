@@ -493,6 +493,14 @@ class Component extends DCLogic {
     const chooseSecs = SECTIONS.map((sc) => ({ name: sc.name, icon: ICON_OF[sc.name] || '', ...(chooseSec === sc.name ? { bg: '#2E2E2E', fg: '#F5F5F5', bd: '#555' } : { bg: '#222222', fg: '#D0D0D0', bd: '#333' }), pick: () => { if (sc.topics.length === 1) createNote(sc.name, sc.topics[0]); else this.setState({ libChooseSec: sc.name }); } }));
     const chooseTopics = chooseSec ? topicsOf(chooseSec).map((t) => ({ name: t, bg: '#222222', fg: '#D0D0D0', bd: '#333', pick: () => createNote(chooseSec, t) })) : [];
     const addNote = () => { const st = this.state || {}; if (topicSel && !inMenu) createNote(secSel, topicSel); else this.setState({ libChoose: !st.libChoose, libChooseSec: '' }); };
+    const addFiles = (e) => {
+      const list = Array.from((e.target && e.target.files) || []);
+      const add = list.filter((f) => /^image\//.test(f.type) || f.type === 'application/pdf' || /\.pdf$/i.test(f.name)).map((f, i) => ({
+        id: 'f' + Date.now() + i, name: f.name, kind: /^image\//.test(f.type) ? 'image' : 'pdf', url: URL.createObjectURL(f), file: f, inline: !!e.inline
+      }));
+      try { e.target.value = ''; } catch (err) {}
+      if (add.length) setNotes((a) => a.map((n) => n.id === noteId ? { ...n, files: [...(n.files || []), ...add] } : n));
+    };
     const lib = {
       showRail, showMain, rail: rail.map((r) => { const d = r.padL === '12px' ? (ICON_OF[r.name] || 'M2 7h20v14H2z M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16') : ''; return { ...r, hasIcon: !!d, icon: d || '' }; }), q: libQ, onQ: (e) => this.setState({ libQ: e.target.value, libNote: '' }),
       title, inReader, inList: !inReader, create: addNote,
