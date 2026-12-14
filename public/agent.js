@@ -45,15 +45,24 @@
   };
   const BTN = 'width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#222222;border:1px solid #333;color:#D0D0D0;';
   const PILL = 'min-height:36px;padding:0 14px;border-radius:999px;background:#222222;border:1px solid #333;cursor:pointer;font-size:13px;color:#D0D0D0;';
+  // Which agent the round button opens: Renee (our panel) or Claude Duet (the Claude app). Chosen in Settings, kept on this device.
+  const choice = () => { try { return localStorage.getItem('lifeos.agent') === 'duet' ? 'duet' : 'renee'; } catch (e) { return 'renee'; } };
+  const openDuet = () => {
+    const web = 'https://claude.ai/';
+    if (window.__LIFEOS_APP === 'android' && window.ReactNativeWebView) location.href = 'intent://#Intent;package=com.anthropic.claude;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+    else window.open(web, '_blank', 'noopener');
+  };
+  const syncLabel = () => { const b = document.getElementById('lifeos-ag-btn'); if (b) b.setAttribute('aria-label', choice() === 'duet' ? 'Open Claude Duet' : 'Open agent (hold to talk)'); };
   const mkButton = () => {
     const b = document.createElement('button'); b.type = 'button'; b.id = 'lifeos-ag-btn'; b.setAttribute('aria-label', 'Open agent (hold to talk)'); b.setAttribute('aria-expanded', 'false');
     b.style.cssText = 'position:fixed;' + (phone ? 'left:50%;margin-left:-26px;bottom:22px;' : 'right:28px;bottom:28px;') + 'width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#000000;border:1.5px solid #3A3A3A;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 18px rgba(0,0,0,0.6);z-index:30;padding:0;';
     b.innerHTML = '<span style="width:12px;height:12px;border-radius:50%;background:#F5F5F5;"></span>';
     b.addEventListener('contextmenu', (e) => e.preventDefault());
-    b.addEventListener('pointerdown', () => { longHit = false; clearTimeout(longT); longT = setTimeout(() => { longHit = true; startDictation(); }, 550); });
+    b.addEventListener('pointerdown', () => { longHit = false; if (choice() === 'duet') return; clearTimeout(longT); longT = setTimeout(() => { longHit = true; startDictation(); }, 550); });
     const up = () => { clearTimeout(longT); if (longHit) stopDictation(); };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
-    b.addEventListener('click', () => { if (longHit) { longHit = false; return; } S.open ? close() : open(); });
+    b.addEventListener('click', () => { if (choice() === 'duet') { openDuet(); return; } if (longHit) { longHit = false; return; } S.open ? close() : open(); });
+    b.setAttribute('aria-label', choice() === 'duet' ? 'Open Claude Duet' : 'Open agent (hold to talk)');
     return b;
   };
   const mkPanel = () => {
@@ -316,7 +325,7 @@
       if (!document.getElementById('lifeos-ag-btn')) document.body.appendChild(mkButton());
     } catch (e) { console.error(e); }
   };
-  window.lifeosAgent = { open: () => { mount(); open(); }, close, state: S };
+  window.lifeosAgent = { open: () => { mount(); if (choice() === 'duet') openDuet(); else open(); }, close, state: S, choice, syncLabel };
   load();
   const later = () => { mount(); setTimeout(mount, 800); setTimeout(mount, 2500); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();

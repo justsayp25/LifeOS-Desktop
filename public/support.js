@@ -441,6 +441,13 @@
     const cur = window.lifeosTheme ? window.lifeosTheme.get() : 'dark';
     [['dark', 'Dark'], ['light', 'Light']].forEach(([k, t]) => { const b = el('button', 'height:34px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;font-size:14px;font-weight:500;background:' + (cur === k ? '#EDEDED' : 'transparent') + ';color:' + (cur === k ? '#121212' : '#D5D5D5') + ';', t); b.type = 'button'; b.addEventListener('click', () => { if (window.lifeosTheme && window.lifeosTheme.get() !== k) window.lifeosTheme.set(k); }); seg.appendChild(b); });
     body.appendChild(row('Theme', 'Dark or light on every page', seg, true).r);
+    // agent: the round button opens Renee (our panel) or Claude Duet (the Claude app)
+    const ag = () => { try { return localStorage.getItem('lifeos.agent') === 'duet' ? 'duet' : 'renee'; } catch (e) { return 'renee'; } };
+    const aseg = el('div', 'display:flex;gap:2px;padding:3px;border-radius:999px;background:#222;border:1px solid #333;');
+    const agSub = { t: null };
+    const paintAg = () => { aseg.querySelectorAll('button').forEach((b) => { const on = b.dataset.k === ag(); b.style.background = on ? '#EDEDED' : 'transparent'; b.style.color = on ? '#121212' : '#D5D5D5'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); if (agSub.t) agSub.t.textContent = ag() === 'duet' ? 'The round button opens Claude Duet' : 'The round button opens Renee'; if (window.lifeosAgent && window.lifeosAgent.syncLabel) window.lifeosAgent.syncLabel(); };
+    [['renee', 'Renee'], ['duet', 'Duet']].forEach(([k, t]) => { const b = el('button', 'height:34px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;font-size:14px;font-weight:500;', t); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', () => { try { localStorage.setItem('lifeos.agent', k); } catch (e) {} paintAg(); }); aseg.appendChild(b); });
+    const agRow = row('Agent', '', aseg, true); agSub.t = agRow.sub; body.appendChild(agRow.r); paintAg();
     // sync
     const syncB = pill('Sync now', async () => { syncB.textContent = 'Syncing…'; syncB.disabled = true; try { const j = await V().post('/api/gitsync/run', {}); syncR.sub.textContent = j && j.ok ? 'Synced just now' + (j.conflicts && j.conflicts.length ? ' · ' + j.conflicts.length + ' kept twice' : '') : ((j && j.error) || 'Sync failed'); } catch (e) { syncR.sub.textContent = (e && e.message) || 'Sync failed'; } syncB.textContent = 'Sync now'; syncB.disabled = false; });
     const syncR = row('Sync vault', 'Last sync …', syncB); body.appendChild(syncR.r);
