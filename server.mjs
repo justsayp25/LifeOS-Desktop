@@ -230,6 +230,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? 'Port ' + PORT + ' is already in use. LifeOS is probably already running: close the other window, then start again.' : e); process.exit(1); });
+// one stray error in a callback must not stop the whole server (on the phone nobody is watching it)
+process.on('uncaughtException', (e) => console.error('[server] uncaught error:', e && e.stack || e));
+process.on('unhandledRejection', (e) => console.error('[server] unhandled rejection:', e && e.stack || e));
+
 server.listen(PORT, HOST, () => {
   console.log(`LifeOS is running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   console.log(`Vault: ${VAULT}`);
