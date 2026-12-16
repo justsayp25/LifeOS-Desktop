@@ -108,6 +108,21 @@
       else if (p.type === 'complete_task') await vault.call('PATCH', '/api/tasks/' + encodeURIComponent(a.id), { done: true });
       else if (p.type === 'tick_habit') await vault.post('/api/habits', a);
       else if (p.type === 'add_event') await vault.post('/api/events', a);
+      else if (p.type === 'edit_task') { const { id, ...rest } = a; await vault.call('PATCH', '/api/tasks/' + encodeURIComponent(id), rest); }
+      else if (p.type === 'add_project_log') await vault.call('PATCH', '/api/projects/' + encodeURIComponent(a.project), { logs: [[ymd(), [a.text]]] });
+      else if (p.type === 'add_project_task') {
+        const cur = ((await vault.get('/api/projects')).projects || []).find((x) => x.name === a.project); if (!cur) throw new Error('That project is gone.');
+        await vault.call('PATCH', '/api/projects/' + encodeURIComponent(a.project), { tasks: (cur.tasks || []).concat([[a.title, false]]) });
+      }
+      else if (p.type === 'set_project_status') await vault.call('PATCH', '/api/projects/' + encodeURIComponent(a.project), { status: a.status });
+      else if (p.type === 'add_finance') await vault.post('/api/finance', a);
+      else if (p.type === 'add_mma') await vault.post('/api/mma', a);
+      else if (p.type === 'add_chapter') await vault.post('/api/spiritual/read', a);
+      else if (p.type === 'add_rough_note') await vault.post('/api/lib', { domain: 'knowledge', section: 'Rough', topic: 'Rough', title: a.title, html: a.text ? '<p>' + String(a.text).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>' : '' });
+      else if (p.type === 'add_reflection') {
+        const date = ymd(), cur = await vault.get('/api/daily?date=' + date), old = String(cur.reflections || '').trim();
+        await vault.post('/api/daily', { date, field: 'reflections', text: old ? old + '\n' + a.text : a.text, base: cur.reflections || '' });
+      }
       else if (p.type === 'add_capture') {
         const date = ymd(), cur = await vault.get('/api/daily?date=' + date), old = String(cur.captures || '').trim();
         await vault.post('/api/daily', { date, field: 'captures', text: old ? old + '\n' + a.text : a.text, base: cur.captures || '' });
