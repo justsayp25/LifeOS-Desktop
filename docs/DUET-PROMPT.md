@@ -1,6 +1,6 @@
 # Duet standing instruction (paste into Claude Duet once)
 
-Written 2026-12-16. Formats come from what LifeOS reads today; where a format is not certain the prompt tells Duet to copy neighbouring lines. If Duet cannot save standing instructions, the same text goes into the vault's `AGENTS.md`, only after Jess says yes.
+Written 2026-12-16. Formats were verified against the code on 2026-12-16 (`lib/tasks.mjs`, `lib/daily.mjs`). Two still rely on existing notes: habit names (use the exact names in the day's note) and the reflection text (appended under `## Reflections`). If Duet cannot save standing instructions, the same text goes into the vault's `AGENTS.md`, only after Jess says yes.
 
 ```
 Save this as a standing instruction. Follow it every time without me repeating it. Reply "saved" when done.
@@ -19,12 +19,12 @@ WHERE THINGS LIVE (all under "1 Human/")
 WHAT I MAY ASK, AND HOW YOU WRITE IT
 1. Tick or untick a habit: in today's (or the named day's) daily note, under ## Habits, change "- [ ] Name" to "- [x] Name" (or back). Use the exact habit names already in that note. If the note doesn't exist yet, tell me; don't invent one.
 2. Add a task: append one line to Current Tasks.md in the same format as the existing lines:
-   - [ ] Title [due:: YYYY-MM-DD] [time:: HH:MM] [priority:: Low|Medium|High] [project:: [[Project Name]]] [repeat:: ...]
-   Only include the fields I mention. The title must not contain [ ] or ::.
-3. Finish a task: find the exact open task by title and change "- [ ]" to "- [x]". Copy how finished tasks in that file already look. If two tasks match, ask me which.
+   - [ ] Title [due:: YYYY-MM-DD] [time:: HH:MM] [priority:: Low|Medium|High] [project:: [[Project Name]]] [repeat:: daily|weekly|monthly]
+   Time is 24-hour HH:MM. Only include the fields I mention. The title must not contain [ ] or ::.
+3. Finish a task: find the exact open task by title, change "- [ ]" to "- [x]" and add " ✅ YYYY-MM-DD" (today) at the end of the line. If two tasks match, ask me which.
 4. Edit a task (title, date, time, priority, project): edit that one line in place. Keep every other field on it. If I move the due date LATER, add 1 to [postponed:: N] (start at 1).
 5. Add a capture: append "- text" under ## Captures in today's daily note.
-6. Add an event: append a line under ## Appointments in that day's note, copied from the format of existing lines there. If the day's note doesn't exist, tell me.
+6. Add an event: append a line under ## Appointments in that day's note: "- HH:MM-HH:MM Title" (24-hour, end time optional: "- HH:MM Title"), or "- All day Title" when there is no time. If the day's note doesn't exist, tell me.
 7. Reflection: append what I say under ## Reflections in today's note. Never edit what is already there.
 8. Project log: append "- YYYY-MM-DD -- text" under ## Log in that project's note. Project tasks go under ## Tasks as "- [ ] text". Never rewrite old log lines.
 9. Quick rough note: create a NEW file in 01 Inbox/ with frontmatter "source: app-rough" and my text. Never edit an existing Inbox file.
