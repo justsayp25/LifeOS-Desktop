@@ -21,7 +21,7 @@ import { ROOT, VAULT, PORT, HOST, HttpError, exists, env, setTimeZone } from './
 import { getHabits, setHabit } from './lib/habits.mjs';
 import { listReviews, createReview, binReview } from './lib/reviews.mjs';
 import { listTasks, createTask, editTask, setTaskDone } from './lib/tasks.mjs';
-import { getDaily, setDaily, listEvents, createEvent, deleteEvent } from './lib/daily.mjs';
+import { getDaily, setDaily, listEvents, createEvent, deleteEvent, editEvent } from './lib/daily.mjs';
 import { listProjects, createProject, patchProject, binProject } from './lib/projects.mjs';
 import { listEntries, addEntry, removeEntry, clearUnreadable as finClear } from './lib/finance.mjs';
 import { listHealth, addHealth, removeHealth } from './lib/healthlogs.mjs';
@@ -122,6 +122,7 @@ async function api(req, res, url) {
   if (p === '/api/events' && m === 'GET') return json(res, 200, listEvents(q.get('from'), q.get('to')));
   if (p === '/api/events' && m === 'POST') return json(res, 200, createEvent(await readBody(req)));
   r = p.match(/^\/api\/events\/([^/]+)$/);
+  if (r && m === 'PATCH') return json(res, 200, editEvent(decodeURIComponent(r[1]), await readBody(req)));
   if (r && m === 'DELETE') return json(res, 200, deleteEvent(decodeURIComponent(r[1])));
   // projects
   if (p === '/api/projects' && m === 'GET') return json(res, 200, listProjects());

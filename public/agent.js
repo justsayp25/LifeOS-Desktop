@@ -95,7 +95,7 @@
   };
   const card = (mi, pi, p) => {
     const res = p.state === 'working' ? 'Working…' : p.state === 'done' ? 'Done.' : p.state === 'declined' ? 'Not done.' : (p.note || "That didn't work.");
-    return '<div role="group" aria-label="Proposed change" style="align-self:flex-start;max-width:85%;box-sizing:border-box;padding:11px 13px;border-radius:14px;background:#1A1A1A;border:1px solid #333;display:flex;flex-direction:column;gap:9px;"><span style="font-size:13.5px;line-height:1.45;color:#E6E6E6;overflow-wrap:anywhere;">' + esc(p.label) + '</span>' +
+    return '<div role="group" aria-label="Proposed change" style="align-self:flex-start;max-width:85%;box-sizing:border-box;padding:11px 13px;border-radius:14px;background:#1A1A1A;border:1px solid #333;display:flex;flex-direction:column;gap:9px;"><span style="font-size:13.5px;line-height:1.45;color:#E6E6E6;overflow-wrap:anywhere;">' + esc(p.label) + '</span>' + (p.untrusted && p.state === 'pending' ? '<span style="font-size:12px;line-height:1.4;color:#E0A800;">This came from web or file content, not only from you. Check it before you say Yes.</span>' : '') +
       (p.state === 'pending' ? '<div style="display:flex;gap:8px;"><button type="button" data-yes="' + mi + ',' + pi + '" style="min-height:40px;min-width:76px;padding:0 18px;border-radius:999px;border:0;background:#F5F5F5;color:#121212;font-size:14px;font-weight:700;cursor:pointer;">Yes</button><button type="button" data-no="' + mi + ',' + pi + '" style="min-height:40px;min-width:76px;padding:0 18px;border-radius:999px;background:#222222;border:1px solid #333;color:#D0D0D0;font-size:14px;cursor:pointer;">No</button></div>'
         : '<span style="font-size:12.5px;color:#8A8A8A;">' + esc(res) + '</span>') + '</div>';
   };
@@ -197,7 +197,7 @@
   const talkSay = (line, then) => { if (!live()) return; set({ talk: 'speaking', talkText: line }); speak(line, () => { if (S.talk === 'speaking') then(); }); };
   const afterSpoken = () => {
     const pr = propose; propose = null;
-    if (pr && pr.length) { pend = pr; talkSay(pr.map((p) => p.say || p.label).join('. ') + '. Say yes or no.', () => talkListen()); } else talkListen();
+    if (pr && pr.length) { pend = pr; talkSay((pr.some((p) => p.untrusted) ? 'This came from web or file content, so check it. ' : '') + pr.map((p) => p.say || p.label).join('. ') + '. Say yes or no.', () => talkListen()); } else talkListen();
   };
   const talkConfirm = async (list) => {
     let failed = '';

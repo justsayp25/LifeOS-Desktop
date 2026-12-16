@@ -119,6 +119,15 @@
       else if (p.type === 'add_mma') await vault.post('/api/mma', a);
       else if (p.type === 'add_chapter') await vault.post('/api/spiritual/read', a);
       else if (p.type === 'add_rough_note') await vault.post('/api/lib', { domain: 'knowledge', section: 'Rough', topic: 'Rough', title: a.title, html: a.text ? '<p>' + String(a.text).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>' : '' });
+      else if (p.type === 'edit_event') { const { id, ...rest } = a; await vault.call('PATCH', '/api/events/' + encodeURIComponent(id), rest); }
+      else if (p.type === 'delete_event') await vault.call('DELETE', '/api/events/' + encodeURIComponent(a.id));
+      else if (p.type === 'delete_note') await vault.call('DELETE', '/api/lib/' + encodeURIComponent(a.id));
+      else if (p.type === 'delete_project') await vault.call('DELETE', '/api/projects/' + encodeURIComponent(a.project));
+      else if (p.type === 'synthesize_note') {
+        const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const html = String(a.text).split(/\n{2,}/).map((x) => '<div>' + esc(x).replace(/\n/g, '<br>') + '</div>').join('<div><br></div>') + '<div><br></div><div>' + esc('Made by R.E.N.E.E.' + (a.from && a.from.length ? ' from: ' + a.from.map((x) => '[[' + x + ']]').join(', ') : '')) + '</div>';
+        await vault.post('/api/lib', { domain: 'knowledge', section: a.section, topic: a.topic, title: a.title, html, tags: 'synthesized' });
+      }
       else if (p.type === 'add_reflection') {
         const date = ymd(), cur = await vault.get('/api/daily?date=' + date), old = String(cur.reflections || '').trim();
         await vault.post('/api/daily', { date, field: 'reflections', text: old ? old + '\n' + a.text : a.text, base: cur.reflections || '' });

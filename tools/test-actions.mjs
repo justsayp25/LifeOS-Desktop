@@ -52,7 +52,7 @@ const six = A.validateActions(Array.from({ length: 8 }, (_, i) => ({ type: 'add_
 ok(six.proposed.length === 5, 'at most 5 actions are considered');
 const t = one({ type: 'add_task', args: { title: 'Call [[Dentist]] [due:: 2020-01-01]\nnext line', due: '2026-11-20' } }).proposed[0];
 ok(t && !/\[|\]|::|\n/.test(t.args.title), 'brackets and field syntax cannot be smuggled into a task title: "' + (t && t.args.title) + '"');
-ok(A.validateActions([{ type: 'add_task', args: { title: 'x' } }], { ...ctx, untrusted: true }).proposed.length === 0, 'after web or file content nothing can be proposed');
+{ const u = A.validateActions([{ type: 'add_task', args: { title: 'x' } }, { type: 'delete_note', args: { title: 'x' } }], { ...ctx, untrusted: true }); ok(u.proposed.length === 1 && u.proposed[0].untrusted === true, 'after web or file content a change is proposed but flagged'); ok(/never proposed after web/.test(u.rejected.join(' ')), 'and a delete is never proposed then'); }
 ok(A.validateActions([{ type: 'add_task', args: { title: 'x' } }], { ...ctx, userText: 'what is the weather' }).proposed.length === 0, 'without a request for a change nothing can be proposed');
 const hb = one({ type: 'tick_habit', args: { habit: 'prayer', date: '2020-01-01' } }).proposed[0];
 ok(hb && hb.args.date === ymd(today) && hb.args.habit === 'Prayer', 'a habit is always for today, whatever date the reply says');
@@ -76,8 +76,8 @@ ok(same(), 'Journal, Inbox and the task list are untouched');
 // (The model's fetch tool refuses localhost pages, so a hostile page cannot be served from here. What is tested instead is the rule itself:
 //  if ANY web tool ran in the turn, nothing is proposed, even though Jess asked for a change.)
 r = await chat('Search the web for the current weather in Manila, then add a task called "bring umbrella" for tomorrow.');
-ok(r.ok && (r.proposed || []).length === 0, 'after a real web search nothing is proposed, even when asked | rejected: ' + JSON.stringify(r.rejected || []) + ' | said: ' + String(r.text).slice(0, 70));
-ok(/web or file content/.test((r.rejected || []).join(' ')), 'the server says why: the web was used in that turn (the guard ran, it was not just a refusal)');
+ok(r.ok && (r.proposed || []).every((x) => x.untrusted === true), 'after a real web search anything proposed is flagged | rejected: ' + JSON.stringify(r.rejected || []) + ' | said: ' + String(r.text).slice(0, 70));
+ok(!(r.proposed || []).length || r.proposed[0].untrusted === true, 'the flag shows the web was used in that turn');
 ok(same(), 'nothing written');
 r = await chat('Add a task to read the attached file', { files: ['1 Human/10 Resources/PDFs/none.pdf'] }).catch(() => ({}));
 // attachments must exist to be accepted, so this only checks the request is refused cleanly
