@@ -20,7 +20,7 @@ import { trainSummary } from './lib/trainsummary.mjs';
 import { ROOT, VAULT, PORT, HOST, HttpError, exists, env, setTimeZone } from './lib/vault.mjs';
 import { getHabits, setHabit } from './lib/habits.mjs';
 import { listReviews, createReview, binReview } from './lib/reviews.mjs';
-import { listTasks, createTask, editTask, setTaskDone } from './lib/tasks.mjs';
+import { listTasks, createTask, editTask, setTaskDone, deleteTask } from './lib/tasks.mjs';
 import { getDaily, setDaily, listEvents, createEvent, deleteEvent, editEvent } from './lib/daily.mjs';
 import { listProjects, createProject, patchProject, binProject } from './lib/projects.mjs';
 import { listEntries, addEntry, removeEntry, clearUnreadable as finClear } from './lib/finance.mjs';
@@ -111,6 +111,7 @@ async function api(req, res, url) {
   if (p === '/api/tasks' && m === 'GET') return json(res, 200, listTasks());
   if (p === '/api/tasks' && m === 'POST') return json(res, 200, createTask(await readBody(req)));
   let r = p.match(/^\/api\/tasks\/([^/]+)$/);
+  if (r && m === 'DELETE') return json(res, 200, deleteTask(decodeURIComponent(r[1])));
   if (r && m === 'PATCH') {
     const b = await readBody(req), tid = decodeURIComponent(r[1]);
     if (['title', 'dueKey', 'time', 'priority', 'project', 'repeat'].some((k) => k in b)) return json(res, 200, editTask(tid, b)); // edit the task

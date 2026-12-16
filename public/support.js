@@ -121,6 +121,9 @@
       else if (p.type === 'add_rough_note') await vault.post('/api/lib', { domain: 'knowledge', section: 'Rough', topic: 'Rough', title: a.title, html: a.text ? '<p>' + String(a.text).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>' : '' });
       else if (p.type === 'edit_event') { const { id, ...rest } = a; await vault.call('PATCH', '/api/events/' + encodeURIComponent(id), rest); }
       else if (p.type === 'delete_event') await vault.call('DELETE', '/api/events/' + encodeURIComponent(a.id));
+      else if (p.type === 'delete_task') await vault.call('DELETE', '/api/tasks/' + encodeURIComponent(a.id));
+      else if (p.type === 'delete_finance') await vault.call('DELETE', '/api/finance/' + encodeURIComponent(a.id));
+      else if (p.type === 'delete_mma') await vault.call('DELETE', '/api/mma/' + encodeURIComponent(a.id));
       else if (p.type === 'delete_note') await vault.call('DELETE', '/api/lib/' + encodeURIComponent(a.id));
       else if (p.type === 'delete_project') await vault.call('DELETE', '/api/projects/' + encodeURIComponent(a.project));
       else if (p.type === 'synthesize_note') {
