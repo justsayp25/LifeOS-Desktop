@@ -23,7 +23,7 @@ import { listReviews, createReview, binReview } from './lib/reviews.mjs';
 import { listTasks, createTask, editTask, setTaskDone, deleteTask } from './lib/tasks.mjs';
 import { getDaily, setDaily, listEvents, createEvent, deleteEvent, editEvent } from './lib/daily.mjs';
 import { listProjects, createProject, patchProject, binProject } from './lib/projects.mjs';
-import { listEntries, addEntry, removeEntry, clearUnreadable as finClear } from './lib/finance.mjs';
+import { listEntries, addEntry, removeEntry, clearAll as finClearAll, clearUnreadable as finClear } from './lib/finance.mjs';
 import { listHealth, addHealth, removeHealth } from './lib/healthlogs.mjs';
 import { getSpiritual, addChapter, removeChapter, setPlan, addVerse } from './lib/spiritual.mjs';
 import { listMma, mmaWeeks, addMma, removeMma, clearUnreadable as mmaClear } from './lib/mma.mjs';
@@ -133,6 +133,7 @@ async function api(req, res, url) {
   if (r && m === 'DELETE') return json(res, 200, binProject(decodeURIComponent(r[1])));
   // finances
   if (p === '/api/finance' && m === 'GET') return json(res, 200, listEntries());
+  if (p === '/api/finance/clear' && m === 'POST') { if (!sync.isLoopback(req.socket.remoteAddress)) throw new HttpError(403, 'Only on this device.'); if (q.get('confirm') !== '1') throw new HttpError(400, 'Add ?confirm=1 to empty the Finances log.'); return json(res, 200, finClearAll()); }
   if (p === '/api/finance/unreadable/clear' && m === 'POST') return json(res, 200, finClear());
   if (p === '/api/finance' && m === 'POST') return json(res, 200, addEntry(await readBody(req)));
   r = p.match(/^\/api\/finance\/([^/]+)$/);
