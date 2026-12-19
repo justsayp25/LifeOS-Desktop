@@ -86,6 +86,11 @@
     st.textContent = '@keyframes lifeosAgIn{0%{opacity:0;transform:translateY(24px) scale(.97)}100%{opacity:1;transform:none}}@keyframes lifeosAgShim{0%{background-position:200% 0}100%{background-position:-200% 0}}@keyframes lifeosAgPulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}@keyframes lifeosAgMsg{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#lifeos-ag-panel,.lifeos-ag-m{animation:none!important}}#lifeos-ag-panel button,#lifeos-ag-btn{font-family:inherit}#lifeos-ag-panel button:active{transform:scale(.96)}#lifeos-ag-input::placeholder{color:#8A8A8A}#lifeos-ag-input:focus{outline:none}.lifeos-ag-shim{background:linear-gradient(90deg,#8A8A8A 30%,#F5F5F5 50%,#8A8A8A 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:lifeosAgShim 1.8s linear infinite}.lifeos-ag-md p{margin:0 0 8px}.lifeos-ag-md p:last-child{margin:0}.lifeos-ag-md ul{margin:0 0 8px;padding-left:20px}.lifeos-ag-md code{padding:1px 5px;border-radius:5px;background:#222222;font-size:.92em}';
     document.head.appendChild(st);
   };
+  const MODES = [['ask', 'Ask', 'Proposes changes; you say Yes or No each time'], ['plan', 'Plan', 'Describes what she would do; changes nothing'], ['auto', 'Auto', 'Safe additions happen at once; the rest still asks']];
+  const AUTO_OK = ['add_task', 'add_capture', 'tick_habit', 'add_reflection', 'add_event', 'add_project_log', 'add_rough_note', 'add_chapter'];
+  const getMode = () => { try { const m = localStorage.getItem('lifeos.agentMode'); return MODES.some((x) => x[0] === m) ? m : 'ask'; } catch (e) { return 'ask'; } };
+  const setMode = (m) => { try { localStorage.setItem('lifeos.agentMode', m); } catch (e) {} drawMode(); };
+  const drawMode = () => { const b = $('mode'); if (b) { const m = MODES.find((x) => x[0] === getMode()); b.textContent = m[1]; } const sh = $('modes'); if (sh) { sh.style.display = S.modeOpen ? 'block' : 'none'; sh.querySelectorAll('[data-mode]').forEach((x) => { x.style.background = x.dataset.mode === getMode() ? '#2A2A2A' : 'none'; }); } if (b) b.setAttribute('aria-expanded', String(!!S.modeOpen)); };
   const BTN = 'width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:0;color:#B5B5B5;padding:0;';
   const PILL = 'min-height:44px;padding:0 18px;border-radius:999px;background:#1A1A1A;border:1px solid #2E2E2E;cursor:pointer;font-size:14px;color:#D0D0D0;text-align:left;';
   const choice = () => 'renee'; // Renee is the only agent
@@ -118,10 +123,14 @@
       '<p id="lifeos-ag-note" style="padding:0 8px 8px;margin:0;font-size:12.5px;color:#B5B5B5;display:none;"></p>' +
       '<div id="lifeos-ag-menu" role="menu" aria-label="Attach" style="position:absolute;left:0;bottom:72px;z-index:3;min-width:200px;padding:6px 0;border-radius:16px;background:#1E1E1E;border:1px solid #333;box-shadow:0 12px 32px rgba(0,0,0,0.6);display:none;">' +
       [['cam', 'Take photo', 'image/*', ' capture="environment"'], ['pic', 'Photos', 'image/*', ''], ['file', 'Files', '', '']].map((r) => '<label style="display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;cursor:pointer;font-size:14.5px;color:#E0E0E0;">' + ICON[r[0]] + r[1] + '<input type="file" ' + (r[2] ? 'accept="' + r[2] + '"' : '') + r[3] + ' style="display:none;"></label>').join('') + '</div>' +
+      '<div id="lifeos-ag-modes" role="menu" aria-label="Select mode" style="position:absolute;left:0;right:0;bottom:72px;z-index:3;padding:8px;border-radius:20px;background:#1E1E1E;border:1px solid #333;box-shadow:0 12px 32px rgba(0,0,0,0.6);display:none;">' +
+      '<div style="padding:8px 12px 6px;font-size:12px;letter-spacing:.08em;color:#8A8A8A;">SELECT MODE</div>' +
+      MODES.map((m) => '<button type="button" role="menuitemradio" data-mode="' + m[0] + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;min-height:56px;padding:8px 12px;border-radius:14px;border:0;background:none;color:#F0F0F0;font-family:inherit;text-align:left;cursor:pointer;"><span style="font-size:15px;font-weight:600;">' + m[1] + '</span><span style="font-size:12.5px;color:#9A9A9A;">' + m[2] + '</span></button>').join('') + '</div>' +
       '<div style="border-radius:28px;background:#1A1A1A;border:1px solid #2E2E2E;box-shadow:0 4px 18px rgba(0,0,0,0.35);">' +
       '<div id="lifeos-ag-atts" style="display:none;flex-wrap:wrap;gap:6px;padding:10px 12px 0;"></div>' +
       '<div style="display:flex;align-items:center;gap:2px;padding:6px;">' +
       '<button type="button" id="lifeos-ag-plus" aria-label="Attach photo or file" aria-expanded="false" style="' + BTN + '">' + ICON.plus + '</button>' +
+      '<button type="button" id="lifeos-ag-mode" aria-label="Select mode" aria-expanded="false" style="height:32px;padding:0 10px;border-radius:999px;border:1px solid #333;background:none;color:#B5B5B5;font-size:12.5px;font-family:inherit;cursor:pointer;flex:0 0 auto;"></button>' +
       '<input type="text" id="lifeos-ag-input" aria-label="Message the agent" placeholder="Ask R.E.N.E.E." autocomplete="off" style="flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 6px;background:none;border:0;color:#F5F5F5;font-size:16px;font-family:inherit;">' +
       '<button type="button" id="lifeos-ag-mic" aria-label="Voice input" aria-pressed="false" style="' + BTN + '">' + ICON.mic + '</button>' +
       '<button type="button" id="lifeos-ag-go" aria-label="Conversation mode" style="width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#F5F5F5;border:0;color:#121212;padding:0;">' + ICON.wave + '</button></div></div></div></div>' +
@@ -153,7 +162,14 @@
     if (m.pending && m.status) return '<div style="display:flex;align-items:center;gap:10px;padding:4px 0;"><span style="width:8px;height:8px;border-radius:50%;background:#F5F5F5;animation:lifeosAgPulse 1.2s ease-in-out infinite;flex:0 0 8px;"></span><span class="lifeos-ag-shim" style="font-size:14.5px;">' + esc(m.text) + '</span></div>';
     return '<div class="lifeos-ag-m lifeos-ag-md" style="align-self:stretch;font-size:15.5px;line-height:1.62;color:#E6E6E6;overflow-wrap:anywhere;animation:lifeosAgMsg .25s ease backwards;">' + md(m.text) + '</div>';
   };
+  const gmailUrl = (a) => 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(a.to || '') + (a.cc ? '&cc=' + encodeURIComponent(a.cc) : '') + '&su=' + encodeURIComponent(a.subject || '') + '&body=' + encodeURIComponent(a.body || '');
+  const draftCard = (mi, pi, p) => {
+    const a = p.args || {}; const gone = p.state !== 'pending';
+    return '<div role="group" aria-label="Email draft" class="lifeos-ag-m" style="align-self:flex-start;max-width:min(100%,460px);box-sizing:border-box;padding:14px 16px;border-radius:18px;background:#1A1A1A;border:1px solid #2E2E2E;display:flex;flex-direction:column;gap:8px;animation:lifeosAgMsg .25s ease backwards;"><span style="font-size:12px;letter-spacing:.08em;color:#8A8A8A;">EMAIL DRAFT · NOT SENT</span><span style="font-size:14px;color:#F0F0F0;overflow-wrap:anywhere;">To: ' + esc(a.to) + (a.cc ? '<br>Cc: ' + esc(a.cc) : '') + (a.subject ? '<br>Subject: ' + esc(a.subject) : '') + '</span><span style="font-size:14.5px;line-height:1.45;color:#D8D8D8;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;">' + esc(a.body) + '</span>' + (p.untrusted ? '<span style="font-size:12.5px;line-height:1.4;color:#E0A800;">This came from web, file or account content. Read it before you send.</span>' : '') +
+      (gone ? '<span style="font-size:13px;color:#8A8A8A;">Dismissed.</span>' : '<div style="display:flex;gap:8px;"><a href="' + esc(gmailUrl(a)) + '" target="_blank" rel="noopener" style="min-height:42px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 20px;border-radius:999px;background:#F5F5F5;color:#121212;font-size:14.5px;font-weight:700;text-decoration:none;">Open in Gmail</a><button type="button" data-no="' + mi + ',' + pi + '" style="min-height:42px;padding:0 20px;border-radius:999px;background:none;border:1px solid #3A3A3A;color:#D0D0D0;font-size:14.5px;cursor:pointer;">Dismiss</button></div>') + '</div>';
+  };
   const card = (mi, pi, p) => {
+    if (p.type === 'draft_email') return draftCard(mi, pi, p);
     const res = p.state === 'working' ? 'Working…' : p.state === 'done' ? 'Done.' : p.state === 'declined' ? 'Not done.' : (p.note || "That didn't work.");
     return '<div role="group" aria-label="Proposed change" class="lifeos-ag-m" style="align-self:flex-start;max-width:min(100%,460px);box-sizing:border-box;padding:14px 16px;border-radius:18px;background:#1A1A1A;border:1px solid #2E2E2E;display:flex;flex-direction:column;gap:10px;animation:lifeosAgMsg .25s ease backwards;"><span style="font-size:14.5px;line-height:1.45;color:#F0F0F0;overflow-wrap:anywhere;">' + esc(p.label) + '</span>' + (p.untrusted && p.state === 'pending' ? '<span style="font-size:12.5px;line-height:1.4;color:#E0A800;">This came from web, file or account content, not only from you. Check it before you say Yes.</span>' : '') +
       (p.state === 'pending' ? '<div style="display:flex;gap:8px;"><button type="button" data-yes="' + mi + ',' + pi + '" style="min-height:42px;min-width:84px;padding:0 20px;border-radius:999px;border:0;background:#F5F5F5;color:#121212;font-size:14.5px;font-weight:700;cursor:pointer;">Yes</button><button type="button" data-no="' + mi + ',' + pi + '" style="min-height:42px;min-width:84px;padding:0 20px;border-radius:999px;background:none;border:1px solid #3A3A3A;color:#D0D0D0;font-size:14.5px;cursor:pointer;">No</button></div>'
@@ -212,6 +228,10 @@
       const k = S.msgs.findIndex((m) => m.pending); const msg = { role: 'agent', text: reply, proposed: (proposed || []).map((p) => ({ ...p, state: 'pending' })) };
       if (k >= 0) S.msgs[k] = msg; else S.msgs.push(msg);
       save(); drawMsgs(); if (after) after(reply, proposed || []);
+      if (getMode() === 'auto' && !S.talk) {
+        const mi = k >= 0 ? k : S.msgs.length - 1;
+        (async () => { for (let pi = 0; pi < (msg.proposed || []).length; pi++) { const p = msg.proposed[pi]; if (!p || p.untrusted || !AUTO_OK.includes(p.type)) continue; await cardYes(mi, pi); } })();
+      }
     };
     const live = (t, status) => { const k = S.msgs.findIndex((m) => m.pending); if (k < 0) return; const nt = t || (status ? status + '…' : ''); if (!nt || S.msgs[k].text === nt) return; S.msgs[k] = { ...S.msgs[k], text: nt, status: !t }; drawMsgs(); };
     if (V() && V().ask) V().ask(text, prompt, done, { onText: live, files: (opts.atts || []).map((a) => a.path), model: opts.model || '' });
@@ -370,7 +390,10 @@
   };
   const wire = () => {
     $('close').addEventListener('click', close);
-    $('plus').addEventListener('click', () => set({ attachOpen: !S.attachOpen }));
+    $('plus').addEventListener('click', () => { S.modeOpen = false; set({ attachOpen: !S.attachOpen }); drawMode(); });
+    $('mode').addEventListener('click', () => { S.modeOpen = !S.modeOpen; set({ attachOpen: false }); drawMode(); });
+    $('modes').addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-mode]'); if (!t) return; S.modeOpen = false; setMode(t.dataset.mode); });
+    drawMode();
     $('menu').querySelectorAll('input').forEach((i) => i.addEventListener('change', addFiles));
     const inp = $('input'); inp.value = S.draft;
     inp.addEventListener('input', () => { S.draft = inp.value; drawBar(); });

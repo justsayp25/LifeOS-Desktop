@@ -90,7 +90,8 @@
     };
     const chat1 = async (body) => { const s = await streamChat(body, o.onText); return s === null ? vault.post('/api/chat', body) : s; };
     try {
-      const body = { text, session: sget(), files: o.files || [], model: o.model || '' };
+      let mode = ''; try { mode = localStorage.getItem('lifeos.agentMode') || ''; } catch (e) {}
+      const body = { text, session: sget(), files: o.files || [], model: o.model || '', mode };
       let r = await chat1(body);
       if (!r.ok && !r.unavailable && sget()) { sset(''); r = await chat1({ ...body, session: '' }); }
       if (r.unavailable) return fall('Claude Code is not set up on this computer.');
@@ -138,6 +139,9 @@
       else if (p.type === 'add_capture') {
         const date = ymd(), cur = await vault.get('/api/daily?date=' + date), old = String(cur.captures || '').trim();
         await vault.post('/api/daily', { date, field: 'captures', text: old ? old + '\n' + a.text : a.text, base: cur.captures || '' });
+      } else if (p.type === 'draft_email') {
+        // nothing is sent: this only opens Gmail's compose window with the draft filled in
+        window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(a.to || '') + (a.cc ? '&cc=' + encodeURIComponent(a.cc) : '') + '&su=' + encodeURIComponent(a.subject || '') + '&body=' + encodeURIComponent(a.body || ''), '_blank');
       } else throw new Error('That change is not allowed.');
       vault.post('/api/actions/done', { id: p.id, ok: true }).catch(() => {});
       try { window.__dc && window.__dc._r(); } catch (e) {}

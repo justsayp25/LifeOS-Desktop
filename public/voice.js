@@ -311,7 +311,7 @@
     };
     (async () => {
       let r;
-      try { r = await fetch('/api/voice/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, screen: screenText() }), signal: ac.signal }); }
+      try { r = await fetch('/api/voice/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, screen: screenText(), mode: (function () { try { return localStorage.getItem('lifeos.agentMode') || ''; } catch (e) { return ''; } })() }), signal: ac.signal }); }
       catch (e) { if (!finished) fail("Couldn't reach the server. Is the LifeOS window still open?"); return; }
       if (r.status === 404 || r.status === 405) { finished = true; if (current === me) current = null; cb.fallback && cb.fallback(); return; }
       if (!r.ok) { let m = 'That did not work. Try again.'; try { m = (await r.json()).error || m; } catch (e) {} return fail(m); }
