@@ -465,6 +465,34 @@
     return { r, sub: sb };
   };
   const pill = (txt, fn) => { const b = el('button', 'height:40px;padding:0 16px;border-radius:999px;background:#222;border:1px solid #3A3A3A;color:#F5F5F5;font-size:14px;cursor:pointer;white-space:nowrap;', esc(txt)); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const memory = async () => {
+    const body = el('div', '');
+    const note = el('div', 'font-size:12.5px;color:#8A8A8A;line-height:1.45;padding-bottom:8px;', 'A short note she keeps from your own messages (never from web pages, files or mail). Edit it or empty it. Forgetting never deletes anything from your vault.');
+    const ta = el('textarea', 'width:100%;box-sizing:border-box;min-height:150px;padding:12px;border-radius:14px;background:#1A1A1A;border:1px solid #333;color:#F5F5F5;font-size:15px;line-height:1.45;font-family:inherit;resize:vertical;');
+    ta.setAttribute('aria-label', 'What she knows about you'); ta.maxLength = 1200; ta.placeholder = 'Nothing yet. It fills in as you talk to her.';
+    const msg = el('div', 'font-size:12.5px;color:#8A8A8A;padding:6px 0;min-height:18px;', '');
+    const bar = el('div', 'display:flex;gap:8px;flex-wrap:wrap;padding:4px 0 8px;');
+    const facts = el('div', '');
+    const load = async () => {
+      try {
+        const j = await fetch('/api/memory').then((r) => r.json());
+        ta.value = j.text || ''; msg.textContent = j.updated ? 'Updated ' + ago(Date.parse(j.updated)) + (j.pending ? ' · ' + j.pending + ' new messages waiting' : '') : (j.pending ? j.pending + ' messages so far' : '');
+        facts.innerHTML = ''; facts.appendChild(el('div', 'font-size:12px;letter-spacing:.08em;color:#8A8A8A;padding:10px 0 4px;', 'THINGS YOU ASKED HER TO REMEMBER'));
+        if (!(j.facts || []).length) facts.appendChild(el('div', 'font-size:14px;color:#8A8A8A;padding:6px 0;', 'None. Say "remember that ..." to add one.'));
+        (j.facts || []).forEach((f) => {
+          const r = el('div', 'display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid #262626;');
+          r.appendChild(el('div', 'flex:1;min-width:0;font-size:14.5px;color:#E6E6E6;overflow-wrap:anywhere;', esc(f.text)));
+          const x = el('button', 'min-width:44px;min-height:44px;margin:-8px -8px -8px 0;padding:0;border:0;background:none;color:#B5B5B5;font-size:20px;cursor:pointer;', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Forget this');
+          x.addEventListener('click', async () => { try { await V().post('/api/memory/forget', { id: f.id }); } catch (e) {} load(); });
+          r.appendChild(x); facts.appendChild(r);
+        });
+      } catch (e) { msg.textContent = 'Could not load.'; }
+    };
+    bar.appendChild(pill('Save', async () => { try { await V().post('/api/memory/profile', { text: ta.value }); msg.textContent = 'Saved.'; } catch (e) { msg.textContent = 'Could not save.'; } }));
+    bar.appendChild(pill('Update now', async () => { msg.textContent = 'Updating…'; try { const j = await V().post('/api/memory/profile/refresh', {}); if (j && j.ok === false) { msg.textContent = j.error || 'Nothing new.'; } else await load(); } catch (e) { msg.textContent = 'Could not update.'; } }));
+    body.appendChild(note); body.appendChild(ta); body.appendChild(msg); body.appendChild(bar); body.appendChild(facts);
+    shell('Memory', body); load();
+  };
   const settings = () => {
     const body = el('div', '');
     // theme
@@ -488,6 +516,8 @@
     const hB = pill('Update', async () => { hB.textContent = 'Updating…'; hB.disabled = true; if (inApp()) { toApp({ type: 'health' }); } else { try { const j = await V().post('/api/gymimport/run', {}); window.lifeosApp.onHealth((j && j.summary) || 'GymMane updated'); } catch (e) { window.lifeosApp.onHealth('error: ' + ((e && e.message) || 'failed')); } } });
     const hR = row('Update health data', 'Samsung Health and GymMane · ' + ago(at()), hB); body.appendChild(hR.r);
     window.lifeosApp = { onHealth: (text) => { try { if (!/^error/.test(text)) localStorage.setItem('lifeos.healthAt', String(Date.now())); } catch (e) {} hB.textContent = 'Update'; hB.disabled = false; hR.sub.textContent = String(text).split('\n')[0].slice(0, 90) + ' · ' + ago(at()); } };
+    // memory: what she knows about you (built from your own messages), editable
+    body.appendChild(row('Memory', 'What R.E.N.E.E. knows about you', pill('Open', () => memory())).r);
     // reload + setup
     const rl = row('Reload page', 'Fetch the page again', pill('Reload', () => location.reload())); body.appendChild(rl.r);
     if (inApp()) body.appendChild(row('Termux', 'Open the Termux app', pill('Open', () => { close(); location.href = 'intent://#Intent;package=com.termux;end'; })).r);
