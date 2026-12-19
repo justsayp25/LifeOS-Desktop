@@ -40,6 +40,11 @@
   const orbs = [];   // {cv, size, mode:'idle'|'listening'|'thinking'|'speaking', lv}
   let raf = 0, lvl = 0;
   const orbState = () => (S.talk ? S.talk : S.msgs.some((m) => m.pending) ? 'thinking' : 'idle');
+  const blob = (g, c, r, t, amp, seed, sp) => {
+    g.beginPath();
+    for (let i = 0; i <= 90; i++) { const th = i / 90 * 6.2832, w = Math.sin(th * 2 + t * sp + seed) * 0.5 + Math.sin(th * 3 - t * sp * 1.3 + seed * 2) * 0.32 + Math.sin(th * 5 + t * sp * 0.7 - seed) * 0.18; const rr = r * (1 + amp * w); const x = c + Math.cos(th) * rr, y = c + Math.sin(th) * rr; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.closePath();
+  };
   const drawOrb = (o, t, target) => {
     const cv = o.cv; if (!cv.isConnected) return false;
     const dpr = Math.min(2, window.devicePixelRatio || 1), px = Math.round(o.size * dpr);
@@ -47,24 +52,22 @@
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, o.size, o.size);
     const st = o.big ? orbState() : (S.msgs.some((m) => m.pending) || S.talk ? orbState() : 'idle');
     o.lv = Math.max(target, (o.lv || 0) * 0.88);
-    const lv = st === 'listening' || st === 'speaking' ? o.lv : 0, c = o.size / 2, r = o.size * 0.2;
-    const breathe = 1 + Math.sin(t / 900) * (st === 'idle' ? 0.035 : 0.02), R = r * breathe * (1 + lv * 0.16);
-    // soft glow: stacked low-alpha discs
-    for (let i = 6; i >= 1; i--) { g.globalAlpha = (st === 'thinking' ? 0.025 : 0.035 + lv * 0.05) * (7 - i) / 3; g.fillStyle = '#F5F5F5'; g.beginPath(); g.arc(c, c, R * (1 + i * (0.1 + lv * 0.06)), 0, 6.2832); g.fill(); }
-    // rings that move with the sound
-    if (st === 'listening' || st === 'speaking') {
-      for (let k = 0; k < 3; k++) {
-        g.globalAlpha = (0.55 - k * 0.15) * (0.35 + lv); g.strokeStyle = st === 'speaking' ? '#B5B5B5' : '#F5F5F5'; g.lineWidth = Math.max(1, o.size * 0.006);
-        g.beginPath();
-        for (let a = 0; a <= 64; a++) { const th = a / 64 * 6.2832, w = Math.sin(th * (3 + k) + t / (420 + k * 160) * (k % 2 ? -1 : 1)) * lv * R * 0.11; const rr = R * (1.18 + k * 0.13) + w; const x = c + Math.cos(th) * rr, y = c + Math.sin(th) * rr; a ? g.lineTo(x, y) : g.moveTo(x, y); }
-        g.closePath(); g.stroke();
-      }
-    }
-    // body
-    g.globalAlpha = 1; g.fillStyle = '#000000'; g.beginPath(); g.arc(c, c, R, 0, 6.2832); g.fill();
-    g.strokeStyle = st === 'thinking' ? '#6A6A6A' : '#F5F5F5'; g.lineWidth = Math.max(1.2, o.size * (st === 'thinking' ? 0.008 : 0.014)); g.globalAlpha = st === 'idle' ? 0.55 : 1; g.beginPath(); g.arc(c, c, R, 0, 6.2832); g.stroke();
-    if (st === 'thinking') { g.globalAlpha = 1; g.strokeStyle = '#F5F5F5'; g.lineWidth = Math.max(2, o.size * 0.016); g.lineCap = 'round'; const a0 = t / 520; g.beginPath(); g.arc(c, c, R, a0, a0 + 1.3); g.stroke(); }
-    g.globalAlpha = 1; g.fillStyle = '#F5F5F5'; g.beginPath(); g.arc(c, c, R * (st === 'thinking' ? 0.1 : 0.17 + lv * 0.14), 0, 6.2832); g.fill();
+    const lv = st === 'listening' || st === 'speaking' ? o.lv : 0, c = o.size / 2;
+    const sec = t / 1000, speed = st === 'thinking' ? 1.6 : st === 'idle' ? 0.5 : 0.9;
+    const R = o.size * 0.22 * (1 + Math.sin(sec * 1.1) * (st === 'idle' ? 0.03 : 0.015) + lv * 0.14) * (st === 'thinking' ? 0.94 : 1);
+    const amp = st === 'idle' ? 0.05 : st === 'thinking' ? 0.07 : 0.06 + lv * 0.3;
+    // outer glow
+    let gr = g.createRadialGradient(c, c, R * 0.5, c, c, R * 2.3); gr.addColorStop(0, 'rgba(245,245,245,' + (0.2 + lv * 0.25) + ')'); gr.addColorStop(1, 'rgba(245,245,245,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(c, c, R * 2.3, 0, 6.2832); g.fill();
+    // two soft halo layers drifting around the body
+    for (let k = 0; k < 2; k++) { blob(g, c, R * (1.18 + k * 0.14 + lv * 0.1), sec, amp * (1.6 + k * 0.4), k * 2.1, speed * (k ? -0.8 : 1)); g.fillStyle = 'rgba(245,245,245,' + (0.1 - k * 0.03 + lv * 0.05) + ')'; g.fill(); }
+    // body: a lit sphere, brightest where the highlight sits
+    const hx = c + Math.cos(sec * speed * 0.6) * R * 0.28, hy = c - R * 0.3 + Math.sin(sec * speed * 0.6) * R * 0.18;
+    gr = g.createRadialGradient(hx, hy, R * 0.05, c, c, R * 1.15); gr.addColorStop(0, 'rgba(245,245,245,1)'); gr.addColorStop(0.45, 'rgba(170,170,170,1)'); gr.addColorStop(1, 'rgba(34,34,34,1)');
+    blob(g, c, R, sec, amp, 0.7, speed); g.fillStyle = gr; g.fill();
+    // thin rim light
+    g.lineWidth = Math.max(1, o.size * 0.005); g.strokeStyle = 'rgba(245,245,245,0.45)'; g.stroke();
+    if (st === 'thinking') { g.strokeStyle = 'rgba(245,245,245,0.9)'; g.lineCap = 'round'; g.lineWidth = Math.max(1.5, o.size * 0.012); const a0 = sec * 2.2; g.beginPath(); g.arc(c, c, R * 1.32, a0, a0 + 1.2); g.stroke(); }
     return true;
   };
   const frame = (t) => {
