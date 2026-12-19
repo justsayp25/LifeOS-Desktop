@@ -486,8 +486,8 @@
   // back through the app (no recording to transcribe afterwards, so it is quick). If the app has no such support (an older build), or it fails
   // to start, the normal listening below (Whisper) is used.
   let nativeOnline = false; // the offline language pack is missing on this phone: let its normal recognizer use the network
-  const startNative = () => nativePost({ cmd: 'start', lang: '', silenceMs: 900, offline: !nativeOnline }); // lang '' = the phone's own language
-  const NATIVE_END_MS = 900; // quiet after your last word before the phone's listening is told to finish
+  const startNative = () => nativePost({ cmd: 'start', lang: '', silenceMs: 600, offline: !nativeOnline }); // lang '' = the phone's own language
+  const NATIVE_END_MS = 600; // quiet after your last word before the phone's listening is told to finish
   let nativeBroken = false; // the phone's recognizer failed once: use Whisper for the rest of this page's life
   const inApp = () => { try { return !!(window.ReactNativeWebView && window.__LIFEOS_APP === 'android'); } catch (e) { return false; } };
   const nativeWanted = () => inApp(); // inside the app the phone's own listening is the only listening (Whisper is not used there)
