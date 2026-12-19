@@ -31,6 +31,7 @@
   // Playback has its own audio context (steady, larger buffers) and is kept awake with an inaudible signal while a conversation is
   // running: otherwise the sound card or Bluetooth link goes to sleep between sentences and wakes up with a cut-off, quiet start.
   let pctx = null, keepAlive = null, awakeTimer = null;
+  let micLvl = 0, outAn = null, outBuf = null; // live loudness for the agent orb (agent.js): level() below
   const playCtx = () => { if (!pctx) { const A = window.AudioContext || window.webkitAudioContext; try { pctx = new A({ latencyHint: 'playback' }); } catch (e) { pctx = new A(); } } return pctx; };
   function outSleep() { clearTimeout(awakeTimer); awakeTimer = null; try { keepAlive && keepAlive.stop(); } catch (e) {} keepAlive = null; }
   function outAwake() {
@@ -196,7 +197,8 @@
       for (let i = 0; i < a.length; i++) { let g = gain; if (i < fade) g *= i / fade; else if (i > a.length - fade) g *= (a.length - i) / fade; out[pad + i] = a[i] * g; }
       const b = c.createBuffer(1, out.length, raw.sampling_rate);
       b.copyToChannel(out, 0);
-      const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination);
+      const s = c.createBufferSource(); s.buffer = b;
+      try { if (!outAn || outAn.context !== c) { outAn = c.createAnalyser(); outAn.fftSize = 512; outAn.connect(c.destination); outBuf = new Uint8Array(outAn.fftSize); } s.connect(outAn); } catch (e) { s.connect(c.destination); } // the analyser only listens: the orb follows her voice
       s.onended = () => { if (player.src === s) player.src = null; resolve(); };
       player.src = s;
       try { s.start(); } catch (e) { resolve(); }
@@ -630,6 +632,7 @@
       const ms = d.length / c.sampleRate * 1000;
       let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
       const rms = Math.sqrt(s / d.length);
+      micLvl = micLvl * 0.55 + rms * 0.45;
       const ev = vad.step(rms, ms);
       chunks.push(new Float32Array(d)); // pre-roll: the half second before you start is kept so the first word is not clipped
       if (!vad.heard) { const keep = Math.ceil(700 / ms); while (chunks.length > keep) chunks.shift(); }
@@ -662,6 +665,8 @@
   window.reneeVoice = {
     stt, tts, timing, ask, nativeSpeak, get voices() { return VOICES; }, voiceId, nextVoice,
     preload() { if (!inApp()) loadStt().catch(() => {}); loadTts().catch(() => {}); try { fetch('/api/voice/warm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); } catch (e) {} },
+    // 0..1: how loud her voice is while she speaks, else how loud you are (0 when the phone's own listening gives no level)
+    level() { try { if (player.src && outAn) { outAn.getByteTimeDomainData(outBuf); let t = 0; for (let i = 0; i < outBuf.length; i++) { const v = (outBuf[i] - 128) / 128; t += v * v; } return Math.min(1, Math.sqrt(t / outBuf.length) / 0.16); } } catch (e) {} micLvl *= 0.92; return Math.min(1, micLvl / 0.1); },
     makeVad, speaker, nativeOn: () => nativeWanted(), loadStt, loadTts, listen, stopListen, micLabel, cycleMic, finishListen() { if (nativeActive) nativePost({ cmd: 'stop' }); else if (mic && mic.finish) mic.finish(); }, speak, stopSpeak, clean, sentences, downsample,
   };
 })();

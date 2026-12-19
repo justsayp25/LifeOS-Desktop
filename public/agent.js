@@ -20,7 +20,7 @@
     cam: ic('<path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle>'), pic: ic('<rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="M21 16l-5-5-8 9"></path>'),
     file: ic('<path d="M20 12l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"></path>'), x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>',
   };
-  const TALK = { listening: ['Listening', "Speak when you're ready.", '3px solid #F5F5F5', 'rgba(245,245,245,0.14)', '34px', 'Done speaking'], thinking: ['Working', 'Working on it.', '1.5px solid #6A6A6A', 'rgba(245,245,245,0.05)', '14px', 'Working'], speaking: ['Speaking', 'Tap Interrupt to stop her.', '3px solid #B5B5B5', 'rgba(245,245,245,0.1)', '24px', 'Interrupt'] };
+  const TALK = { listening: ['Listening', "Speak when you're ready. Tap the orb when you're done.", 'Done speaking'], thinking: ['Working', 'Working on it.', 'Working'], speaking: ['Speaking', 'Tap the orb to interrupt.', 'Interrupt'] };
 
   // ---- keep the conversation when the page changes (this tab only; the server keeps the Claude session) ----
   const KEY = 'lifeos.agentMsgs';
@@ -36,15 +36,55 @@
   };
   const warm = () => { const t = Date.now(); if (t - warmAt < 300000) return; warmAt = t; try { const r = V() && V().post('/api/chat/warm', {}); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
 
+  // ---- the orb: one drawing routine for the header, the empty state and conversation mode. Hex colours only (light mode maps them). ----
+  const orbs = [];   // {cv, size, mode:'idle'|'listening'|'thinking'|'speaking', lv}
+  let raf = 0, lvl = 0;
+  const orbState = () => (S.talk ? S.talk : S.msgs.some((m) => m.pending) ? 'thinking' : 'idle');
+  const drawOrb = (o, t, target) => {
+    const cv = o.cv; if (!cv.isConnected) return false;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), px = Math.round(o.size * dpr);
+    if (cv.width !== px) { cv.width = px; cv.height = px; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, o.size, o.size);
+    const st = o.big ? orbState() : (S.msgs.some((m) => m.pending) || S.talk ? orbState() : 'idle');
+    o.lv = Math.max(target, (o.lv || 0) * 0.88);
+    const lv = st === 'listening' || st === 'speaking' ? o.lv : 0, c = o.size / 2, r = o.size * 0.2;
+    const breathe = 1 + Math.sin(t / 900) * (st === 'idle' ? 0.035 : 0.02), R = r * breathe * (1 + lv * 0.16);
+    // soft glow: stacked low-alpha discs
+    for (let i = 6; i >= 1; i--) { g.globalAlpha = (st === 'thinking' ? 0.025 : 0.035 + lv * 0.05) * (7 - i) / 3; g.fillStyle = '#F5F5F5'; g.beginPath(); g.arc(c, c, R * (1 + i * (0.1 + lv * 0.06)), 0, 6.2832); g.fill(); }
+    // rings that move with the sound
+    if (st === 'listening' || st === 'speaking') {
+      for (let k = 0; k < 3; k++) {
+        g.globalAlpha = (0.55 - k * 0.15) * (0.35 + lv); g.strokeStyle = st === 'speaking' ? '#B5B5B5' : '#F5F5F5'; g.lineWidth = Math.max(1, o.size * 0.006);
+        g.beginPath();
+        for (let a = 0; a <= 64; a++) { const th = a / 64 * 6.2832, w = Math.sin(th * (3 + k) + t / (420 + k * 160) * (k % 2 ? -1 : 1)) * lv * R * 0.11; const rr = R * (1.18 + k * 0.13) + w; const x = c + Math.cos(th) * rr, y = c + Math.sin(th) * rr; a ? g.lineTo(x, y) : g.moveTo(x, y); }
+        g.closePath(); g.stroke();
+      }
+    }
+    // body
+    g.globalAlpha = 1; g.fillStyle = '#000000'; g.beginPath(); g.arc(c, c, R, 0, 6.2832); g.fill();
+    g.strokeStyle = st === 'thinking' ? '#6A6A6A' : '#F5F5F5'; g.lineWidth = Math.max(1.2, o.size * (st === 'thinking' ? 0.008 : 0.014)); g.globalAlpha = st === 'idle' ? 0.55 : 1; g.beginPath(); g.arc(c, c, R, 0, 6.2832); g.stroke();
+    if (st === 'thinking') { g.globalAlpha = 1; g.strokeStyle = '#F5F5F5'; g.lineWidth = Math.max(2, o.size * 0.016); g.lineCap = 'round'; const a0 = t / 520; g.beginPath(); g.arc(c, c, R, a0, a0 + 1.3); g.stroke(); }
+    g.globalAlpha = 1; g.fillStyle = '#F5F5F5'; g.beginPath(); g.arc(c, c, R * (st === 'thinking' ? 0.1 : 0.17 + lv * 0.14), 0, 6.2832); g.fill();
+    return true;
+  };
+  const frame = (t) => {
+    raf = 0; if (!orbs.length) return;
+    let target = 0; try { if (S.talk && RV() && RV().level) target = RV().level() || 0; } catch (e) {}
+    for (let i = orbs.length - 1; i >= 0; i--) if (!drawOrb(orbs[i], t, target)) orbs.splice(i, 1);
+    if (orbs.length && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) raf = requestAnimationFrame(frame);
+  };
+  const addOrb = (cv, size, big) => { if (!cv) return; const k = orbs.findIndex((o) => o.cv === cv); if (k < 0) orbs.push({ cv, size, big: !!big, lv: 0 }); if (!raf) raf = requestAnimationFrame(frame); if (matchMedia('(prefers-reduced-motion: reduce)').matches) drawOrb(orbs[orbs.length - 1], 0, 0); };
+  const orbCanvas = (id, size) => '<canvas ' + (id ? 'id="' + id + '" ' : '') + 'width="' + size + '" height="' + size + '" style="width:' + size + 'px;height:' + size + 'px;display:block;" aria-hidden="true"></canvas>';
+
   // ---- drawing ----
   const css = () => {
     if (document.getElementById('lifeos-ag-css')) return;
     const st = document.createElement('style'); st.id = 'lifeos-ag-css';
-    st.textContent = '@keyframes lifeosAgIn{0%{opacity:0;transform:translateY(28px) scale(.8);filter:blur(10px)}60%{opacity:1;transform:translateY(-4px) scale(1.015);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}@media (prefers-reduced-motion:reduce){#lifeos-ag-panel{animation:none!important}}#lifeos-ag-panel button,#lifeos-ag-btn{font-family:inherit}#lifeos-ag-input::placeholder{color:#8A8A8A}';
+    st.textContent = '@keyframes lifeosAgIn{0%{opacity:0;transform:translateY(24px) scale(.97)}100%{opacity:1;transform:none}}@keyframes lifeosAgShim{0%{background-position:200% 0}100%{background-position:-200% 0}}@keyframes lifeosAgPulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}@keyframes lifeosAgMsg{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#lifeos-ag-panel,.lifeos-ag-m{animation:none!important}}#lifeos-ag-panel button,#lifeos-ag-btn{font-family:inherit}#lifeos-ag-panel button:active{transform:scale(.96)}#lifeos-ag-input::placeholder{color:#8A8A8A}#lifeos-ag-input:focus{outline:none}.lifeos-ag-shim{background:linear-gradient(90deg,#8A8A8A 30%,#F5F5F5 50%,#8A8A8A 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:lifeosAgShim 1.8s linear infinite}.lifeos-ag-md p{margin:0 0 8px}.lifeos-ag-md p:last-child{margin:0}.lifeos-ag-md ul{margin:0 0 8px;padding-left:20px}.lifeos-ag-md code{padding:1px 5px;border-radius:5px;background:#222222;font-size:.92em}';
     document.head.appendChild(st);
   };
-  const BTN = 'width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#222222;border:1px solid #333;color:#D0D0D0;';
-  const PILL = 'min-height:36px;padding:0 14px;border-radius:999px;background:#222222;border:1px solid #333;cursor:pointer;font-size:13px;color:#D0D0D0;';
+  const BTN = 'width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:0;color:#B5B5B5;padding:0;';
+  const PILL = 'min-height:44px;padding:0 18px;border-radius:999px;background:#1A1A1A;border:1px solid #2E2E2E;cursor:pointer;font-size:14px;color:#D0D0D0;text-align:left;';
   // Which agent the round button opens: Renee (our panel) or Claude Duet (the Claude app). Chosen in Settings, kept on this device.
   const choice = () => { try { return localStorage.getItem('lifeos.agent') === 'duet' ? 'duet' : 'renee'; } catch (e) { return 'renee'; } };
   const openDuet = () => {
@@ -65,69 +105,98 @@
     b.setAttribute('aria-label', choice() === 'duet' ? 'Open Claude Duet' : 'Open agent (hold to talk)');
     return b;
   };
+  // Full screen, like the Claude app: a slim top bar, the conversation in a centred column, a rounded composer at the bottom.
+  const COL = 'width:100%;max-width:760px;margin:0 auto;box-sizing:border-box;';
   const mkPanel = () => {
-    const p = document.createElement('section'); p.id = 'lifeos-ag-panel'; p.setAttribute('aria-label', 'Agent');
-    p.style.cssText = 'position:fixed;' + (phone ? 'left:12px;right:12px;top:56px;bottom:96px;transform-origin:50% 100%;' : 'right:28px;bottom:96px;width:420px;height:560px;max-height:calc(100vh - 128px);transform-origin:100% 100%;') + 'animation:lifeosAgIn .5s cubic-bezier(.34,1.4,.64,1) backwards;display:flex;flex-direction:column;box-sizing:border-box;border-radius:20px;background:#1A1A1A;border:1px solid #2E2E2E;box-shadow:0 16px 48px rgba(0,0,0,0.6);z-index:45;overflow:hidden;font-family:inherit;';
+    const p = document.createElement('section'); p.id = 'lifeos-ag-panel'; p.setAttribute('aria-label', 'Agent'); p.setAttribute('role', 'dialog');
+    p.style.cssText = 'position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;box-sizing:border-box;background:#121212;color:#F5F5F5;animation:lifeosAgIn .32s cubic-bezier(.2,.8,.2,1) backwards;overflow:hidden;font-family:inherit;padding-top:env(safe-area-inset-top,0px);';
     p.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 16px;border-bottom:1px solid #262626;"><span style="display:flex;align-items:center;gap:10px;font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:15px;color:#F5F5F5;"><span style="width:8px;height:8px;border-radius:50%;background:#F5F5F5;"></span>R.E.N.E.E.</span>' +
-      '<button type="button" id="lifeos-ag-close" aria-label="Close agent" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:#B5B5B5;">' + ICON.x + '</button></div>' +
-      '<div id="lifeos-ag-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;"></div>' +
-      '<p id="lifeos-ag-note" style="padding:0 16px 8px;margin:0;font-size:12.5px;color:#B5B5B5;display:none;"></p>' +
-      '<div id="lifeos-ag-menu" role="menu" aria-label="Attach" style="position:absolute;left:12px;bottom:64px;z-index:3;min-width:190px;padding:6px 0;border-radius:14px;background:#222222;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,0.6);display:none;">' +
-      [['cam', 'Take photo', 'image/*', ' capture="environment"'], ['pic', 'Photos', 'image/*', ''], ['file', 'Files', '', '']].map((r) => '<label style="display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;cursor:pointer;font-size:14px;color:#E0E0E0;">' + ICON[r[0]] + r[1] + '<input type="file" ' + (r[2] ? 'accept="' + r[2] + '"' : '') + r[3] + ' style="display:none;"></label>').join('') + '</div>' +
-      '<div id="lifeos-ag-atts" style="display:none;flex-wrap:wrap;gap:6px;padding:8px 12px 0;border-top:1px solid #262626;"></div>' +
-      '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px 12px;border-top:1px solid #262626;">' +
+      '<div style="flex:0 0 auto;"><div style="' + COL + 'display:flex;align-items:center;justify-content:space-between;padding:6px 8px;height:52px;">' +
+      '<button type="button" id="lifeos-ag-close" aria-label="Close agent" style="' + BTN + 'width:44px;height:44px;flex-basis:44px;color:#D0D0D0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>' +
+      '<span style="display:flex;align-items:center;gap:6px;font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:15px;color:#F5F5F5;">' + orbCanvas('lifeos-ag-hd', 30) + 'R.E.N.E.E.</span>' +
+      '<button type="button" id="lifeos-ag-new" aria-label="New chat" style="' + BTN + 'width:44px;height:44px;flex-basis:44px;color:#D0D0D0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button></div></div>' +
+      '<div id="lifeos-ag-msgs" style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;"></div>' +
+      '<div style="flex:0 0 auto;position:relative;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));">' +
+      '<div style="' + COL + 'position:relative;">' +
+      '<p id="lifeos-ag-note" style="padding:0 8px 8px;margin:0;font-size:12.5px;color:#B5B5B5;display:none;"></p>' +
+      '<div id="lifeos-ag-menu" role="menu" aria-label="Attach" style="position:absolute;left:0;bottom:72px;z-index:3;min-width:200px;padding:6px 0;border-radius:16px;background:#1E1E1E;border:1px solid #333;box-shadow:0 12px 32px rgba(0,0,0,0.6);display:none;">' +
+      [['cam', 'Take photo', 'image/*', ' capture="environment"'], ['pic', 'Photos', 'image/*', ''], ['file', 'Files', '', '']].map((r) => '<label style="display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;cursor:pointer;font-size:14.5px;color:#E0E0E0;">' + ICON[r[0]] + r[1] + '<input type="file" ' + (r[2] ? 'accept="' + r[2] + '"' : '') + r[3] + ' style="display:none;"></label>').join('') + '</div>' +
+      '<div style="border-radius:28px;background:#1A1A1A;border:1px solid #2E2E2E;box-shadow:0 4px 18px rgba(0,0,0,0.35);">' +
+      '<div id="lifeos-ag-atts" style="display:none;flex-wrap:wrap;gap:6px;padding:10px 12px 0;"></div>' +
+      '<div style="display:flex;align-items:center;gap:2px;padding:6px;">' +
       '<button type="button" id="lifeos-ag-plus" aria-label="Attach photo or file" aria-expanded="false" style="' + BTN + '">' + ICON.plus + '</button>' +
-      '<input type="text" id="lifeos-ag-input" aria-label="Message the agent" placeholder="Ask R.E.N.E.E." autocomplete="off" style="flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 14px;border-radius:12px;background:#222222;border:1px solid #333;color:#F5F5F5;font-size:16px;font-family:inherit;">' +
+      '<input type="text" id="lifeos-ag-input" aria-label="Message the agent" placeholder="Ask R.E.N.E.E." autocomplete="off" style="flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 6px;background:none;border:0;color:#F5F5F5;font-size:16px;font-family:inherit;">' +
       '<button type="button" id="lifeos-ag-mic" aria-label="Voice input" aria-pressed="false" style="' + BTN + '">' + ICON.mic + '</button>' +
-      '<button type="button" id="lifeos-ag-go" aria-label="Conversation mode" style="width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#EDEDED;border:0;color:#121212;">' + ICON.wave + '</button></div>' +
-      '<div id="lifeos-ag-talk" style="display:none;position:absolute;left:0;right:0;top:57px;bottom:0;z-index:4;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:#1A1A1A;box-sizing:border-box;">' +
-      '<button type="button" id="lifeos-ag-orb" style="width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#000000;padding:0;"><span id="lifeos-ag-dot" style="border-radius:50%;background:#F5F5F5;"></span></button>' +
-      '<span id="lifeos-ag-tlabel" style="font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:17px;color:#F5F5F5;"></span>' +
-      '<span id="lifeos-ag-tcap" style="max-width:300px;max-height:110px;overflow-y:auto;text-align:center;font-size:13.5px;line-height:1.45;color:#A8A8A8;"></span>' +
-      '<span id="lifeos-ag-tnote" style="font-size:12.5px;color:#B5B5B5;text-align:center;"></span>' +
-      '<button type="button" id="lifeos-ag-end" style="min-height:44px;padding:0 22px;border-radius:999px;background:#222222;border:1px solid #333;cursor:pointer;font-size:14px;color:#E0E0E0;">End</button></div>';
+      '<button type="button" id="lifeos-ag-go" aria-label="Conversation mode" style="width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#F5F5F5;border:0;color:#121212;padding:0;">' + ICON.wave + '</button></div></div></div></div>' +
+      '<div id="lifeos-ag-talk" style="display:none;position:absolute;inset:0;z-index:4;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px));background:#0B0B0B;box-sizing:border-box;">' +
+      '<span id="lifeos-ag-tlabel" style="font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:15px;letter-spacing:.04em;color:#B5B5B5;">&nbsp;</span>' +
+      '<div style="flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">' +
+      '<button type="button" id="lifeos-ag-orb" style="width:min(78vw,340px);height:min(78vw,340px);max-height:42vh;max-width:42vh;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:0;padding:0;flex:0 1 auto;"><canvas id="lifeos-ag-cv" width="340" height="340" style="width:100%;height:100%;display:block;" aria-hidden="true"></canvas></button>' +
+      '<span id="lifeos-ag-tcap" style="max-width:520px;max-height:22vh;overflow-y:auto;text-align:center;font-size:17px;line-height:1.5;color:#E6E6E6;"></span>' +
+      '<span id="lifeos-ag-tnote" style="font-size:12.5px;color:#B5B5B5;text-align:center;"></span></div>' +
+      '<div style="display:flex;gap:10px;"><button type="button" id="lifeos-ag-typeb" style="min-height:48px;padding:0 22px;border-radius:999px;background:#1A1A1A;border:1px solid #2E2E2E;cursor:pointer;font-size:14px;color:#D0D0D0;">Type instead</button>' +
+      '<button type="button" id="lifeos-ag-end" style="min-height:48px;padding:0 26px;border-radius:999px;background:#F5F5F5;border:0;cursor:pointer;font-size:14px;font-weight:700;color:#121212;">End</button></div></div>';
     return p;
   };
+  // tiny, safe Markdown: **bold**, `code`, "- " lists, blank line = new paragraph. Everything is escaped first.
+  const md = (t) => {
+    const inl = (s) => esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    const out = []; let list = false, para = [];
+    const flushP = () => { if (para.length) { out.push('<p>' + para.map(inl).join('<br>') + '</p>'); para = []; } };
+    String(t || '').split('\n').forEach((ln) => {
+      const m = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(ln);
+      if (m) { flushP(); if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + inl(m[1]) + '</li>'); }
+      else { if (list) { out.push('</ul>'); list = false; } if (!ln.trim()) flushP(); else para.push(ln); }
+    });
+    flushP(); if (list) out.push('</ul>'); return out.join('');
+  };
   const bubble = (m) => {
-    const u = m.role === 'user';
-    return '<div style="align-self:' + (u ? 'flex-end' : 'flex-start') + ';max-width:85%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.45;background:' + (u ? '#EDEDED' : '#222222') + ';color:' + (u ? '#121212' : '#B5B5B5') + ';white-space:pre-wrap;overflow-wrap:anywhere;">' + esc(m.text) + '</div>';
+    if (m.role === 'user') return '<div class="lifeos-ag-m" style="align-self:flex-end;max-width:84%;padding:10px 16px;border-radius:20px 20px 6px 20px;font-size:15px;line-height:1.5;background:#242424;color:#F5F5F5;white-space:pre-wrap;overflow-wrap:anywhere;animation:lifeosAgMsg .25s ease backwards;">' + esc(m.text) + '</div>';
+    if (m.pending && m.status) return '<div style="display:flex;align-items:center;gap:10px;padding:4px 0;"><span style="width:8px;height:8px;border-radius:50%;background:#F5F5F5;animation:lifeosAgPulse 1.2s ease-in-out infinite;flex:0 0 8px;"></span><span class="lifeos-ag-shim" style="font-size:14.5px;">' + esc(m.text) + '</span></div>';
+    return '<div class="lifeos-ag-m lifeos-ag-md" style="align-self:stretch;font-size:15.5px;line-height:1.62;color:#E6E6E6;overflow-wrap:anywhere;animation:lifeosAgMsg .25s ease backwards;">' + md(m.text) + '</div>';
   };
   const card = (mi, pi, p) => {
     const res = p.state === 'working' ? 'Working…' : p.state === 'done' ? 'Done.' : p.state === 'declined' ? 'Not done.' : (p.note || "That didn't work.");
-    return '<div role="group" aria-label="Proposed change" style="align-self:flex-start;max-width:85%;box-sizing:border-box;padding:11px 13px;border-radius:14px;background:#1A1A1A;border:1px solid #333;display:flex;flex-direction:column;gap:9px;"><span style="font-size:13.5px;line-height:1.45;color:#E6E6E6;overflow-wrap:anywhere;">' + esc(p.label) + '</span>' + (p.untrusted && p.state === 'pending' ? '<span style="font-size:12px;line-height:1.4;color:#E0A800;">This came from web or file content, not only from you. Check it before you say Yes.</span>' : '') +
-      (p.state === 'pending' ? '<div style="display:flex;gap:8px;"><button type="button" data-yes="' + mi + ',' + pi + '" style="min-height:40px;min-width:76px;padding:0 18px;border-radius:999px;border:0;background:#F5F5F5;color:#121212;font-size:14px;font-weight:700;cursor:pointer;">Yes</button><button type="button" data-no="' + mi + ',' + pi + '" style="min-height:40px;min-width:76px;padding:0 18px;border-radius:999px;background:#222222;border:1px solid #333;color:#D0D0D0;font-size:14px;cursor:pointer;">No</button></div>'
-        : '<span style="font-size:12.5px;color:#8A8A8A;">' + esc(res) + '</span>') + '</div>';
+    return '<div role="group" aria-label="Proposed change" class="lifeos-ag-m" style="align-self:flex-start;max-width:min(100%,460px);box-sizing:border-box;padding:14px 16px;border-radius:18px;background:#1A1A1A;border:1px solid #2E2E2E;display:flex;flex-direction:column;gap:10px;animation:lifeosAgMsg .25s ease backwards;"><span style="font-size:14.5px;line-height:1.45;color:#F0F0F0;overflow-wrap:anywhere;">' + esc(p.label) + '</span>' + (p.untrusted && p.state === 'pending' ? '<span style="font-size:12.5px;line-height:1.4;color:#E0A800;">This came from web, file or account content, not only from you. Check it before you say Yes.</span>' : '') +
+      (p.state === 'pending' ? '<div style="display:flex;gap:8px;"><button type="button" data-yes="' + mi + ',' + pi + '" style="min-height:42px;min-width:84px;padding:0 20px;border-radius:999px;border:0;background:#F5F5F5;color:#121212;font-size:14.5px;font-weight:700;cursor:pointer;">Yes</button><button type="button" data-no="' + mi + ',' + pi + '" style="min-height:42px;min-width:84px;padding:0 20px;border-radius:999px;background:none;border:1px solid #3A3A3A;color:#D0D0D0;font-size:14.5px;cursor:pointer;">No</button></div>'
+        : '<span style="font-size:13px;color:#8A8A8A;">' + esc(res) + '</span>') + '</div>';
   };
+  const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Still up?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
   const drawMsgs = () => {
     const box = $('msgs'); if (!box) return;
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     let h = '';
     if (!S.msgs.length) {
-      h = '<div style="margin:auto 0;display:flex;flex-direction:column;gap:12px;"><p style="margin:0;font-size:14px;line-height:1.5;color:#A8A8A8;">Ask about your vault, or have it search the web. Add photos and files with +.</p><div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-        ["What's due today?", 'Plan my day', 'Summarize this week'].map((q) => '<button type="button" data-q="' + esc(q) + '" style="' + PILL + '">' + esc(q) + '</button>').join('') + '</div></div>';
-    } else S.msgs.forEach((m, mi) => { h += bubble(m); (m.proposed || []).forEach((p, pi) => { h += card(mi, pi, p); }); });
+      h = '<div style="' + COL + 'min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;">' + orbCanvas('lifeos-ag-em', 132) +
+        '<p style="margin:6px 0 0;font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:24px;color:#F5F5F5;">' + greeting() + '</p><p style="margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#8A8A8A;">Ask about your vault, your calendar or your mail, or search the web.</p><div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;">' +
+        ["What's due today?", 'Plan my day', "What's on my calendar this week?", 'Summarize this week'].map((q) => '<button type="button" data-q="' + esc(q) + '" style="' + PILL + '">' + esc(q) + '</button>').join('') + '</div></div>';
+    } else {
+      h = '<div style="' + COL + 'display:flex;flex-direction:column;gap:16px;padding:12px 16px 20px;">';
+      S.msgs.forEach((m, mi) => { h += bubble(m); (m.proposed || []).forEach((p, pi) => { h += card(mi, pi, p); }); });
+      h += '</div>';
+    }
     box.innerHTML = h;
+    addOrb(document.getElementById('lifeos-ag-em'), 132);
     if (atEnd || S.msgs.some((m) => m.pending)) box.scrollTop = box.scrollHeight;
   };
   const drawBar = () => {
     if (!root) return;
     const hasDraft = !!S.draft.trim() || S.atts.length > 0;
     const go = $('go'); go.innerHTML = hasDraft ? ICON.send : ICON.wave; go.setAttribute('aria-label', hasDraft ? 'Send' : 'Conversation mode');
-    const mic = $('mic'); mic.style.background = S.dict ? '#EDEDED' : '#222222'; mic.style.color = S.dict ? '#121212' : '#D0D0D0'; mic.setAttribute('aria-pressed', String(S.dict));
+    const mic = $('mic'); mic.style.background = S.dict ? '#F5F5F5' : 'none'; mic.style.color = S.dict ? '#121212' : '#B5B5B5'; mic.setAttribute('aria-pressed', String(S.dict));
     $('input').placeholder = S.dict ? 'Listening…' : 'Ask R.E.N.E.E.';
     $('menu').style.display = S.attachOpen ? 'block' : 'none'; $('plus').setAttribute('aria-expanded', String(S.attachOpen));
     const ab = $('atts'); ab.style.display = S.atts.length ? 'flex' : 'none';
-    ab.innerHTML = S.atts.map((a, i) => '<span style="display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:32px;padding:0 4px 0 12px;border-radius:999px;background:#222222;border:1px solid #333;font-size:12.5px;color:#D0D0D0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(a.name) + '</span><button type="button" data-rm="' + i + '" aria-label="Remove attachment" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:#9A9A9A;padding:0;">' + ICON.x.replace('width="16" height="16"', 'width="12" height="12"') + '</button></span>').join('');
+    ab.innerHTML = S.atts.map((a, i) => '<span style="display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:32px;padding:0 4px 0 12px;border-radius:999px;background:#242424;font-size:12.5px;color:#D0D0D0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(a.name) + '</span><button type="button" data-rm="' + i + '" aria-label="Remove attachment" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:#9A9A9A;padding:0;">' + ICON.x.replace('width="16" height="16"', 'width="12" height="12"') + '</button></span>').join('');
     const n = $('note'); n.textContent = S.note; n.style.display = S.note && !S.talk ? 'block' : 'none';
     const t = $('talk'); t.style.display = S.talk ? 'flex' : 'none';
     if (S.talk) {
       const tv = TALK[S.talk] || TALK.listening, orb = $('orb');
-      orb.style.border = tv[2]; orb.style.boxShadow = '0 0 0 8px ' + tv[3]; orb.setAttribute('aria-label', tv[5]);
-      $('dot').style.width = tv[4]; $('dot').style.height = tv[4];
+      orb.setAttribute('aria-label', tv[2]); addOrb($('cv'), 340, true);
       $('tlabel').textContent = tv[0]; $('tcap').textContent = (S.talkText || '').trim() || tv[1]; $('tnote').textContent = S.note;
     }
-    const b = $('btn') || document.getElementById('lifeos-ag-btn');
+    addOrb($('hd'), 30);
+    const b = document.getElementById('lifeos-ag-btn');
     if (b) { b.style.borderColor = S.dict ? '#F5F5F5' : '#3A3A3A'; b.setAttribute('aria-expanded', String(S.open)); }
   };
   const set = (o) => { Object.assign(S, o); drawBar(); };
@@ -137,7 +206,7 @@
     if (S.msgs.some((m) => m.pending)) return false;
     const prompt = 'My LifeOS vault is attached. Before anything else, read AGENTS.md at its root and follow it. Then read whatever else you need from the vault. Never invent data. My request: ' + text;
     const names = (opts.atts || []).map((a) => a.name);
-    S.msgs.push({ role: 'user', text: text + (names.length ? '\n[' + names.join(', ') + ']' : '') }, { role: 'agent', text: 'Reading your vault…', pending: true });
+    S.msgs.push({ role: 'user', text: text + (names.length ? '\n[' + names.join(', ') + ']' : '') }, { role: 'agent', text: 'Thinking…', pending: true, status: true });
     S.draft = ''; S.atts = []; S.attachOpen = false; const inp = $('input'); if (inp) inp.value = '';
     drawMsgs(); drawBar();
     const done = (reply, proposed) => {
@@ -145,7 +214,7 @@
       if (k >= 0) S.msgs[k] = msg; else S.msgs.push(msg);
       save(); drawMsgs(); if (after) after(reply, proposed || []);
     };
-    const live = (t, status) => { const k = S.msgs.findIndex((m) => m.pending); if (k < 0) return; const nt = t || (status ? status + '…' : ''); if (!nt || S.msgs[k].text === nt) return; S.msgs[k] = { ...S.msgs[k], text: nt }; drawMsgs(); };
+    const live = (t, status) => { const k = S.msgs.findIndex((m) => m.pending); if (k < 0) return; const nt = t || (status ? status + '…' : ''); if (!nt || S.msgs[k].text === nt) return; S.msgs[k] = { ...S.msgs[k], text: nt, status: !t }; drawMsgs(); };
     if (V() && V().ask) V().ask(text, prompt, done, { onText: live, files: (opts.atts || []).map((a) => a.path), model: opts.model || '' });
     else done('The vault is not connected, so I cannot read it. Start the LifeOS server and refresh.');
     return true;
@@ -290,6 +359,7 @@
   const close = () => {
     stopDictation(); talkStop();
     if (root) { root.remove(); root = null; }
+    orbs.length = 0;
     S.open = false; S.talk = ''; S.attachOpen = false; S.note = '';
     const b = document.getElementById('lifeos-ag-btn'); if (b) b.setAttribute('aria-expanded', 'false');
     const bb = document.getElementById('lifeos-ag-btn'); if (bb) bb.style.borderColor = '#3A3A3A';
@@ -304,6 +374,8 @@
     $('mic').addEventListener('click', () => (S.dict ? stopDictation() : startDictation()));
     $('go').addEventListener('click', () => (S.draft.trim() || S.atts.length ? sendMsg() : toggleTalk()));
     $('end').addEventListener('click', () => { talkStop(); set({ talk: '', note: '' }); });
+    $('typeb').addEventListener('click', () => { talkStop(); set({ talk: '', note: '' }); try { $('input').focus(); } catch (e) {} });
+    $('new').addEventListener('click', () => { if (S.msgs.some((m) => m.pending)) return; S.msgs = []; save(); try { V() && V().newChat && V().newChat(); } catch (e) {} drawMsgs(); drawBar(); });
     $('orb').addEventListener('click', () => {
       if (S.talk === 'listening') { try { if (rec) rec.stop(); else if (RV()) RV().finishListen(); } catch (e) {} }
       else if (S.talk === 'speaking') { talkStop(); talkListen(); }
