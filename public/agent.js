@@ -171,8 +171,7 @@
     let h = '';
     if (!S.msgs.length) {
       h = '<div style="' + COL + 'min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;">' + orbCanvas('lifeos-ag-em', 132) +
-        '<p style="margin:6px 0 0;font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:24px;color:#F5F5F5;">' + greeting() + '</p><p style="margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#8A8A8A;">Ask about your vault, your calendar or your mail, or search the web.</p><div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;">' +
-        ["What's due today?", 'Plan my day', "What's on my calendar this week?", 'Summarize this week'].map((q) => '<button type="button" data-q="' + esc(q) + '" style="' + PILL + '">' + esc(q) + '</button>').join('') + '</div></div>';
+        '<p style="margin:6px 0 0;font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:24px;color:#F5F5F5;">' + greeting() + '</p></div>';
     } else {
       h = '<div style="' + COL + 'display:flex;flex-direction:column;gap:16px;padding:12px 16px 20px;">';
       S.msgs.forEach((m, mi) => { h += bubble(m); (m.proposed || []).forEach((p, pi) => { h += card(mi, pi, p); }); });
