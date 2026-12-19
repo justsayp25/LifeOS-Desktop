@@ -12,6 +12,7 @@ import zlib from 'node:zlib';
 import path from 'node:path';
 import { actionDone, actionDeclined } from './lib/actions.mjs';
 import { autosyncStatus, autosyncSet, startAutosync } from './lib/autosync.mjs';
+import { briefStatus, briefSeen, briefRun, startBrief } from './lib/brief.mjs';
 import { themedFile, themeOf } from './lib/theme.mjs';
 import { gymImportRun, gymImportStatus, startGymImport } from './lib/gymimport.mjs';
 import { mirrorHistory, mirrorStatus } from './lib/gymmirror.mjs';
@@ -78,6 +79,9 @@ async function api(req, res, url) {
   if (p === '/api/actions/done' && m === 'POST') return json(res, 200, actionDone(await readBody(req, 4000)));
   if (p === '/api/actions/declined' && m === 'POST') return json(res, 200, actionDeclined(await readBody(req, 4000)));
   if (p === '/api/tz' && m === 'POST') { if (!sync.isLoopback(req.socket.remoteAddress)) return json(res, 403, { error: 'Local only.' }); const b = await readBody(req, 500); return json(res, 200, setTimeZone(b && b.tz)); }
+  if (p === '/api/brief' && m === 'GET') return json(res, 200, briefStatus());
+  if (p === '/api/brief/seen' && m === 'POST') return json(res, 200, briefSeen());
+  if (p === '/api/brief/run' && m === 'POST') { if (!sync.isLoopback(req.socket.remoteAddress)) throw new HttpError(403, 'Only on this device.'); return json(res, 200, await briefRun(q.get('force') === '1')); }
   if (p === '/api/autosync' && m === 'GET') return json(res, 200, autosyncStatus());
   if (p === '/api/autosync' && m === 'POST') { const b = await readBody(req, 2000); return json(res, 200, autosyncSet(!!(b && b.on))); }
   if (p === '/api/gymimport/status' && m === 'GET') return json(res, 200, gymImportStatus());
@@ -243,5 +247,6 @@ server.listen(PORT, HOST, () => {
   if (HOST !== '127.0.0.1' && HOST !== 'localhost') console.log('Phone sync is on: other devices on this network can reach the sync only (not the dashboard). Pair a phone at http://localhost:' + PORT + '/sync.html');
   if (!exists(path.join(VAULT, '1 Human'))) console.log('WARNING: no "1 Human" folder found there. Check VAULT_PATH in .env.');
   startAutosync();
+  startBrief();
   startGymImport();
 });
