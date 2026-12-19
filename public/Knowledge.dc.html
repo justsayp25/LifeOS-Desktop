@@ -8,64 +8,14 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/shell.css">
 <style>
-  body { margin: 0; background: #121212; font-family: 'IBM Plex Sans', sans-serif; }
-  a { color: inherit; text-decoration: none; }
-  ::selection { background: rgba(255,255,255,0.22); }
-  button { font: inherit; color: inherit; }
   button:focus-visible { outline: 2px solid #BDBDBD; outline-offset: 2px; }
   h1, h2 { margin: 0; }
-  input { font: inherit; color-scheme: dark; }
-  input::placeholder { color: #8A8A8A; }
-  input:focus-visible { outline: 2px solid #BDBDBD; outline-offset: 1px; }
-  @keyframes agIn { 0% { opacity: 0; transform: translateY(28px) scale(0.8); filter: blur(10px); } 60% { opacity: 1; transform: translateY(-4px) scale(1.015); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
-  @media (prefers-reduced-motion: reduce) { .ag-anim { animation: none !important; } }
-  @keyframes pgFade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes pgUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  h1 { animation: pgUp 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  section, article, svg:not([width="22"]):not([width="14"]):not([width="16"]):not([width="18"]):not([width="20"]) { animation: pgFade 0.45s ease backwards; }
-  button[style*="border-radius: 16px"], div[style*="background: #1A1A1A"][style*="border-radius: 16px"] { animation: pgUp 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  button[style*="border-radius: 16px"]:nth-child(2), div[style*="border-radius: 16px"]:nth-child(2) { animation-delay: 0.03s; }
-  button[style*="border-radius: 16px"]:nth-child(3), div[style*="border-radius: 16px"]:nth-child(3) { animation-delay: 0.06s; }
-  button[style*="border-radius: 16px"]:nth-child(4), div[style*="border-radius: 16px"]:nth-child(4) { animation-delay: 0.09s; }
-  button[style*="border-radius: 16px"]:nth-child(n+5), div[style*="border-radius: 16px"]:nth-child(n+5) { animation-delay: 0.12s; }
-  button:not(.lg-scrim), a { transition: transform 0.16s ease, opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease; }
-  button:not(.lg-scrim):active { transform: scale(0.97); }
-  @media (hover: hover) { button:not(.lg-scrim):hover, a:hover { opacity: 0.88; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-  @keyframes lgFade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes lgIn { 0% { opacity: 0; transform: translateY(22px) scale(0.82); filter: blur(10px); } 55% { opacity: 1; transform: translateY(-3px) scale(1.025); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
   @media (prefers-reduced-motion: reduce) { .lg-anim { animation: none !important; } }
-  .rt-ed { outline: none; word-break: break-word; }
-  .rt-ed:empty::before { content: attr(data-ph); color: #8A8A8A; pointer-events: none; }
-  .rt-ed b, .rt-ed strong { font-weight: 700; color: #F5F5F5; }
-  .rt-ed h1 { margin: 0.4em 0 0.2em; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px; line-height: 1.2; color: #F5F5F5; }
-  .rt-ed h2 { margin: 0.4em 0 0.2em; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px; line-height: 1.25; color: #F5F5F5; }
-  .rt-ed font[size="2"] { font-size: 13px; }
-  .rt-ed ul { margin: 6px 0; padding-left: 22px; }
   /* rt-rich */
-  .rt-ed i, .rt-ed em { font-style: italic; }
-  .rt-ed h3 { margin: 0.5em 0 0.2em; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; line-height: 1.3; color: #F5F5F5; }
-  .rt-ed h4, .rt-ed h5, .rt-ed h6 { margin: 0.5em 0 0.2em; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px; line-height: 1.3; color: #E4E4E4; }
-  .rt-ed blockquote { margin: 4px 0; padding: 2px 0 2px 12px; border-left: 3px solid #4A4A4A; color: #BDBDBD; }
-  .rt-ed code { font-family: 'IBM Plex Mono', monospace; font-size: 0.88em; background: #2A2A2A; padding: 1px 5px; border-radius: 5px; }
-  .rt-ed mark { background: #5A5026; color: #F5F5F5; padding: 0 2px; border-radius: 3px; }
-  .rt-ed u { text-underline-offset: 2px; }
-  .rt-ed img { max-width: 100%; height: auto; border-radius: 12px; display: block; margin: 6px 0; }
-  .rt-ed s, .rt-ed strike { opacity: 0.7; text-decoration: line-through; }
-  .rt-ed li[data-task] { list-style: none; position: relative; margin-left: -22px; padding-left: 30px; min-height: 1.4em; }
-  .rt-ed li[data-task]::before { content: ''; position: absolute; left: 3px; top: 0.3em; width: 17px; height: 17px; box-sizing: border-box; border: 2px solid #8A8A8A; border-radius: 5px; cursor: pointer; }
-  .rt-ed li[data-task="1"]::before { background: #F5F5F5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121212' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 13px no-repeat; border-color: #F5F5F5; }
-  .rt-ed li[data-task="1"] { color: #8A8A8A; text-decoration: line-through; }
-  .rt-ed ul, .rt-ed ol { margin: 4px 0; padding-left: 22px; }
-  .rt-ed ul { list-style: disc; } .rt-ed ol { list-style: decimal; }
-  .rt-ed li { margin: 2px 0; }
-  .rt-ed hr { border: 0; border-top: 1px solid #333; margin: 10px 0; }
-  .rt-ed a { cursor: pointer; }
-  .rt-ed.rt-inline > div { display: inline; }
 </style>
 </helmet>
 
@@ -139,10 +89,6 @@
       <a href="Spiritual.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 29px; border-radius: 7px; color: #9A9A9A;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M6 8h12"></path></svg>
         <span style="font-size: 13px;">Spiritual</span>
-      </a>
-      <a href="Work.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 29px; border-radius: 7px; color: #9A9A9A;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
-        <span style="font-size: 13px;">Work</span>
       </a>
       <a href="Finances.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 29px; border-radius: 7px; color: #9A9A9A;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
@@ -293,7 +239,7 @@
             <div role="toolbar" aria-label="Text formatting" style="position: sticky; top: 56px; z-index: 4; align-self: flex-start; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; overflow-x: auto;"><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.draw}}" aria-label="Handwriting" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><span aria-hidden="true" style="width: 1px; height: 22px; flex: 0 0 1px; background: #2E2E2E; margin: 0 4px;"></span><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.todo}}" aria-label="Checklist" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 7h8"/><path d="M13 18h8"/></svg></button><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.bullets}}" aria-label="Bulleted list" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></button><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.numbers}}" aria-label="Numbered list" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button><span aria-hidden="true" style="width: 1px; height: 22px; flex: 0 0 1px; background: #2E2E2E; margin: 0 4px;"></span><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.bold}}" aria-label="Bold" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; font-family: 'IBM Plex Sans', sans-serif; font-weight: 700; font-size: 16px;">B</button><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.italic}}" aria-label="Italic" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; font-family: 'IBM Plex Sans', sans-serif; font-style: italic; font-size: 16px;">I</button><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.underline}}" aria-label="Underline" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; font-family: 'IBM Plex Sans', sans-serif; text-decoration: underline; font-size: 16px;">U</button><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.strike}}" aria-label="Strikethrough" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; font-family: 'IBM Plex Sans', sans-serif; text-decoration: line-through; font-size: 16px;">S</button><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.aa}}" aria-label="Text size and alignment" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; font-weight: 500;">Aa</button><span aria-hidden="true" style="width: 1px; height: 22px; flex: 0 0 1px; background: #2E2E2E; margin: 0 4px;"></span><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.outdent}}" aria-label="Decrease indent" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 3 12 7 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></svg></button><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.indent}}" aria-label="Increase indent" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8 7 12 3 16"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></svg></button><span aria-hidden="true" style="width: 1px; height: 22px; flex: 0 0 1px; background: #2E2E2E; margin: 0 4px;"></span><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.undo}}" aria-label="Undo" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg></button><button type="button" onMouseDown="{{lib.note.keep}}" onClick="{{lib.note.redo}}" aria-label="Redo" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 12px; cursor: pointer; color: #D8D8D8; "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15-6.7L21 13"/></svg></button></div><div id="rt-ed" class="rt-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-ph="Note" onInput="{{lib.note.onEd}}" onPaste="{{lib.note.onPaste}}" style="width: 100%; box-sizing: border-box; min-height: 56vh; padding: 0; color: #E0E0E0; font-size: 16px; line-height: 1.65;"></div>
             <sc-if value="{{lib.note.hasFiles}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;">
               <sc-for list="{{lib.note.files}}" as="f" hint-placeholder-count="2"><div style="position: relative; min-width: 0;">
-                <sc-if value="{{f.isImage}}" hint-placeholder-val="{{ true }}"><a href="{{f.url}}" target="_blank" rel="noopener" style="display: block; height: 120px; border-radius: 14px; overflow: hidden; border: 1px solid #2E2E2E; background: #1A1A1A;"><img src="{{f.url}}" alt="{{f.name}}" style="width: 100%; height: 100%; object-fit: cover; display: block;"></a></sc-if>
+                <sc-if value="{{f.isImage}}" hint-placeholder-val="{{ true }}"><a href="{{f.url}}" target="_blank" rel="noopener" style="display: block; height: 120px; border-radius: 14px; overflow: hidden; border: 1px solid #2E2E2E; background: #1A1A1A;"><img data-lsrc="{{f.url}}" alt="{{f.name}}" style="width: 100%; height: 100%; object-fit: cover; display: block;"></a></sc-if>
                 <sc-if value="{{f.isPdf}}" hint-placeholder-val="{{ false }}"><a href="{{f.url}}" target="_blank" rel="noopener" style="height: 120px; box-sizing: border-box; padding: 12px; border-radius: 14px; border: 1px solid #2E2E2E; background: #1A1A1A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B5B5B5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg><span style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: #C8C8C8;">{{f.name}}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; color: #8A8A8A;">PDF</span></a></sc-if>
                 <button type="button" onClick="{{f.remove}}" aria-label="{{f.label}}" style="position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; background: none; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;"><span style="width: 26px; height: 26px; border-radius: 50%; background: rgba(18,18,18,0.8); display: flex; align-items: center; justify-content: center; color: #EDEDED;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></button>
               </div></sc-for>
@@ -310,39 +256,7 @@
   <sc-if value="{{kgShow}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{toggleKg}}" aria-label="Graph view" aria-pressed="{{kgOn}}" style="position: fixed; right: 28px; bottom: 156px; width: 52px; height: 52px; box-shadow: 0 6px 18px rgba(0,0,0,0.6); z-index: 29; display: flex; align-items: center; justify-content: center; border: 1px solid #333; border-radius: 50%; cursor: pointer; background: {{kgBtnBg}}; color: {{kgBtnFg}};"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"></circle><circle cx="18" cy="8" r="2.5"></circle><circle cx="12" cy="18" r="2.5"></circle><path d="M8.3 6.7l7.4 1M7.4 8.3l3.3 7.6M16.6 10.2l-3.4 5.9"></path></svg></button></sc-if>
 
   <!-- AGENT BUTTON -->
-  <button type="button" aria-label="Open agent (hold to talk)" aria-expanded="{{chatOpen}}" onClick="{{agentClick}}" onPointerDown="{{agentDown}}" onPointerUp="{{agentUp}}" onPointerCancel="{{agentUp}}" onContextMenu="{{noMenu}}" style="position: fixed; right: 28px; bottom: 28px; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #000000; border: 1.5px solid {{agentRing}}; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 6px 18px rgba(0,0,0,0.6); z-index: 30;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #F5F5F5;"></span></button>
 
-  <sc-if value="{{chatOpen}}" hint-placeholder-val="{{ false }}">
-  <section aria-label="Agent" class="ag-anim" style="transform-origin: 100% 100%; animation: agIn 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; position: fixed; right: 28px; bottom: 160px; width: 420px; max-height: calc(100vh - 192px); height: 560px; display: flex; flex-direction: column; box-sizing: border-box; border-radius: 20px; background: #1A1A1A; border: 1px solid #2E2E2E; box-shadow: 0 16px 48px rgba(0,0,0,0.6); z-index: 25; overflow: hidden;">
-    <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 16px; border-bottom: 1px solid #262626;">
-      <span style="display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: #F5F5F5;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F5F5F5;"></span>Agent</span>
-      <button type="button" onClick="{{closeChat}}" aria-label="Close agent" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: #B5B5B5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
-    </div>
-    <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
-      <sc-if value="{{noMsgs}}" hint-placeholder-val="{{ true }}">
-        <div style="margin: auto 0; display: flex; flex-direction: column; gap: 12px;">
-          <p style="font-size: 14px; line-height: 1.5; color: #A8A8A8;">Ask Claude about your day, tasks and habits. It can't read your vault yet.</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <sc-for list="{{prompts}}" as="q" hint-placeholder-count="3">
-              <button type="button" onClick="{{q.pick}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; background: #222222; border: 1px solid #333; cursor: pointer; font-size: 13px; color: #D0D0D0;">{{q.text}}</button>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-      <sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
-        <div style="align-self: {{m.align}}; max-width: 85%; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.45; background: {{m.bg}}; color: {{m.fg}}; white-space: pre-wrap; overflow-wrap: anywhere;">{{m.text}}</div>
-      </sc-for>
-    </div>
-    <sc-if value="{{voiceNote}}" hint-placeholder-val="{{ false }}">
-      <p style="padding: 0 16px 8px; font-size: 12.5px; color: #B5B5B5;">{{voiceNote}}</p>
-    </sc-if>
-    <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid #262626;">
-      <input type="text" aria-label="Message the agent" placeholder="{{placeholder}}" value="{{draft}}" onInput="{{onDraft}}" onKeyDown="{{onDraftKey}}" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 14px;">
-      <button type="button" onClick="{{toggleMic}}" aria-label="Voice input" aria-pressed="{{listening}}" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: {{micBg}}; border: 1px solid #333; color: {{micFg}};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
-      <button type="button" onClick="{{sendMsg}}" aria-label="Send" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #EDEDED; border: 0; color: #121212;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
-    </div>
-  </section>
-  </sc-if>
 
   </div>
 </div>
@@ -521,6 +435,10 @@ class Component extends DCLogic {
     }
   }
   kgZoomBtn(f) { const G = this._kg; if (G && G.w) this.kgZoomAt(G.w / 2, G.h / 2, f); }
+  componentDidMount() {
+    try { const qq = new URLSearchParams(location.search).get('q'); if (qq) this.setState({ libQ: qq }); } catch (e) {}
+  }
+
   renderVals() {
     const s = this.state || {};
 
@@ -536,6 +454,7 @@ class Component extends DCLogic {
     const r1 = (n) => String(Math.round(n * 10) / 10);
     const paceOf = (km, min) => { if (!km || !min) return '—'; const p = min / km; let m = Math.floor(p), sec = Math.round((p - m) * 60); if (sec === 60) { m += 1; sec = 0; } return m + ':' + pad2(sec) + ' /km'; };
     const SECTIONS = [
+      { name: 'Rough', topics: ['Rough'] },
       { name: 'Journal', topics: ['Journal'] },
       { name: 'College', topics: ['CA 2', 'CA 3', 'CDI 3C', 'CDI 4C', 'CDI 5C', 'Criminology 5', 'Criminology 7', 'FORENSIC 4C', 'FORENSIC 5C', 'LEA 4N', 'CDI 6C', 'CDI 7', 'CDI 8N', 'CLJ 6', 'Criminology 6', 'Criminology 8', 'FL 100', 'Forensic 6C'] },
       { name: 'Languages', topics: ['Japanese', 'Latin'] },
@@ -736,6 +655,7 @@ class Component extends DCLogic {
     const libQ = s.libQ || '';
     const qn = libQ.trim().toLowerCase();
     const secSel = s.libSec || '';
+    const yearSel = s.libYear || '';
     const topicsOf = (sn) => (SECTIONS.find((x) => x.name === sn) || { topics: [] }).topics;
     const singleOf = (sn) => { const t = topicsOf(sn); return t.length === 1 ? t[0] : ''; };
     const topicSel = s.libTopic || singleOf(secSel);
@@ -748,29 +668,29 @@ class Component extends DCLogic {
     const showMain = true;
     const ncount = (fn) => String(libNotes.filter((n) => !isBlank(n) && fn(n)).length);
     const chipSty = (on) => ({ bg: on ? '#222222' : 'transparent', bd: on ? '#2E2E2E' : 'transparent', fg: on ? '#F5F5F5' : '#C8C8C8' });
-    const pickAll = () => this.setState({ libSec: '', libTopic: '', libNote: '', libChoose: false });
+    const pickAll = () => this.setState({ libSec: '', libTopic: '', libYear: '', libNote: '', libChoose: false });
     const openMap = s.libOpenSecs || {};
     const ICON_OF = {"All notes": "M12 2 2 7l10 5 10-5-10-5Z M2 17l10 5 10-5 M2 12l10 5 10-5", "Journal": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z", "College": "m22 10-10-5-10 5 10 5 10-5Z M6 12v5c3 3 9 3 12 0v-5", "Languages": "m5 8 6 6 M4 14l6-6 2-3 M2 5h12 M7 2h1 m22 22-5-10-5 10 M14 18h6", "Self-Study": "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5 M9 18h6 M10 22h4", "Resources": "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z", "People": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8", "Places": "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6", "Programs": "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 2h6v4H9z M9 12h6 M9 16h6", "Performance": "M22 12h-4l-3 9L9 3l-3 9H2", "Recovery": "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z", "Grappling": "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", "Striking": "M13 2 3 14h9l-1 8 10-12h-9l1-8Z", "Weaponry": "M14.5 17.5 3 6V3h3l11.5 11.5 M13 19l6-6 M16 16l4 4 M19 21l2-2", "Hybrid Styles": "M6 3v12 M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M18 9a9 9 0 0 1-9 9", "New Testament": "M12 2v20 M5 8h14", "Old Testament": "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"};
     const rail = [{ isHead: false, isTopic: true, name: 'All notes', count: ncount(() => true), padL: '12px', hasChev: false, rot: '0deg', toggle: () => {}, ...chipSty(!secSel), pick: pickAll }];
     SECTIONS.forEach((sc) => {
       const open = !!openMap[sc.name];
       const multi = sc.topics.length > 1;
-      rail.push({ isHead: false, isTopic: true, name: sc.name, count: ncount((n) => n.section === sc.name), padL: '12px', hasChev: multi, rot: open ? '180deg' : '0deg', toggle: () => this.setState({ libOpenSecs: { ...((this.state || {}).libOpenSecs || {}), [sc.name]: !open } }), ...chipSty(secSel === sc.name && !s.libTopic), pick: () => this.setState({ libSec: sc.name, libTopic: '', libNote: '', libChoose: false }) });
-      if (open && multi) sc.topics.forEach((t) => rail.push({ isHead: false, isTopic: true, name: t, count: ncount((n) => n.section === sc.name && n.topic === t), padL: '28px', hasChev: false, rot: '0deg', toggle: () => {}, ...chipSty(secSel === sc.name && s.libTopic === t), pick: () => this.setState({ libSec: sc.name, libTopic: t, libNote: '', libChoose: false }) }));
+      rail.push({ isHead: false, isTopic: true, name: sc.name, count: ncount((n) => n.section === sc.name), padL: '12px', hasChev: multi, rot: open ? '180deg' : '0deg', toggle: () => this.setState({ libOpenSecs: { ...((this.state || {}).libOpenSecs || {}), [sc.name]: !open } }), ...chipSty(secSel === sc.name && !s.libTopic && !yearSel), pick: () => this.setState({ libSec: sc.name, libTopic: '', libYear: '', libNote: '', libChoose: false }) });
+      if (open && multi) { let lastY = ''; sc.topics.forEach((t) => { const y = sc.name === 'College' ? ((s.libYears || {})[t] || '') : ''; if (y && y !== lastY) { const yc = !!(s.libYearsClosed || {})[y]; rail.push({ isHead: false, isTopic: true, name: y, count: ncount((n) => n.section === sc.name && n.year === y), padL: '20px', hasChev: true, rot: yc ? '0deg' : '180deg', toggle: () => this.setState({ libYearsClosed: { ...((this.state || {}).libYearsClosed || {}), [y]: !yc } }), ...chipSty(secSel === sc.name && yearSel === y && !s.libTopic), pick: () => this.setState({ libSec: sc.name, libTopic: '', libYear: y, libNote: '', libChoose: false }) }); lastY = y; } if (y && (s.libYearsClosed || {})[y]) return; rail.push({ isHead: false, isTopic: true, name: t, count: ncount((n) => n.section === sc.name && n.topic === t), padL: y ? '36px' : '28px', hasChev: false, rot: '0deg', toggle: () => {}, ...chipSty(secSel === sc.name && s.libTopic === t), pick: () => this.setState({ libSec: sc.name, libTopic: t, libYear: '', libNote: '', libChoose: false }) }); }); }
     });
-    const chipSecs = [{ name: 'All', ...chipSty(!secSel), pick: pickAll }].concat(SECTIONS.map((sc) => ({ name: sc.name, ...chipSty(secSel === sc.name), pick: () => this.setState({ libSec: sc.name, libTopic: '', libNote: '', libChoose: false }) })));
-    const chipTopics = secSel && topicsOf(secSel).length > 1 ? topicsOf(secSel).map((t) => ({ name: t, ...chipSty(s.libTopic === t), pick: () => this.setState({ libTopic: s.libTopic === t ? '' : t, libNote: '' }) })) : [];
-    const matches = (n) => qn ? (n.title + ' ' + n.body + ' ' + (n.tags || '') + ' ' + n.section + ' ' + n.topic).toLowerCase().indexOf(qn) >= 0 : ((!secSel || n.section === secSel) && (!topicSel || n.topic === topicSel));
+    const chipSecs = [{ name: 'All', ...chipSty(!secSel), pick: pickAll }].concat(SECTIONS.map((sc) => ({ name: sc.name, ...chipSty(secSel === sc.name), pick: () => this.setState({ libSec: sc.name, libTopic: '', libYear: '', libNote: '', libChoose: false }) })));
+    const chipTopics = secSel && topicsOf(secSel).length > 1 ? topicsOf(secSel).map((t) => ({ name: t, ...chipSty(s.libTopic === t), pick: () => this.setState({ libYear: '', libTopic: s.libTopic === t ? '' : t, libNote: '' }) })) : [];
+    const matches = (n) => qn ? (n.title + ' ' + n.body + ' ' + (n.tags || '') + ' ' + n.section + ' ' + n.topic + ' ' + (n.year || '')).toLowerCase().indexOf(qn) >= 0 : ((!secSel || n.section === secSel) && (!topicSel || n.topic === topicSel) && (!yearSel || n.year === yearSel));
     const rows = libNotes.filter((n) => !isBlank(n) && matches(n)).slice().reverse().map((n) => {
       const k = (n.files || []).length;
-      const where = n.section === n.topic ? n.section : n.section + ' · ' + n.topic;
+      const where = (n.section === n.topic ? n.section : n.section + ' · ' + n.topic) + (n.year ? ' · ' + n.year : '');
       return {
         title: n.title.trim() || 'Untitled', snippet: n.body.replace(/\s+/g, ' ').slice(0, 140), hasSnippet: !!n.body.trim() && n.section !== 'Journal',
         meta: where.toUpperCase() + ' · ' + md(n.date) + (k ? ' · ' + k + (k === 1 ? ' FILE' : ' FILES') : ''), open: () => { this.setState({ libNote: n.id }); setEd(htmlOf(n)); }
       };
     });
-    const realTopic = !!topicSel;
-    const title = qn ? 'Search' : topicSel ? topicSel : secSel ? secSel : 'All notes';
+    const realTopic = !!topicSel || !!yearSel;
+    const title = qn ? 'Search' : topicSel ? topicSel : yearSel ? yearSel : secSel ? secSel : 'All notes';
     const setNotes = (fn) => this.setState({ libNotes: fn((this.state || {}).libNotes || []) });
     const edEl = () => { try { return document.getElementById('rt-ed'); } catch (e) { return null; } };
     const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -813,12 +733,12 @@ class Component extends DCLogic {
       canAdd: !inReader && !qn, chipSecs, chipTopics, hasChipTopics: chipTopics.length > 0,
       choose: !!s.libChoose && !inReader, chooseSecs, chooseTopics, hasChooseTopics: chooseTopics.length > 0,
       rows, noRows: rows.length === 0,
-      emptyText: qn ? 'Nothing matches.' : realTopic ? 'No notes in ' + topicSel + ' yet.' : 'No notes yet.',
+      emptyText: qn ? 'Nothing matches.' : realTopic ? 'No notes in ' + (topicSel || yearSel) + ' yet.' : 'No notes yet.',
       showListBack: false,
-      back: () => { const st = this.state || {}; if (st.libNote) this.setState({ libNote: '' }); else this.setState({ libTopic: '', libQ: '' }); try { window.scrollTo(0, 0); } catch (e) {} },
+      back: () => { const st = this.state || {}; if (st.libNote) this.setState({ libNote: '' }); else this.setState({ libTopic: '', libYear: '', libQ: '' }); try { window.scrollTo(0, 0); } catch (e) {} },
       closeNote: () => { this.setState({ libNote: '' }); try { window.scrollTo(0, 0); } catch (e) {} },
       note: inReader ? {
-        topic: (cur.section === cur.topic ? cur.section : cur.section + ' · ' + cur.topic).toUpperCase(), title: cur.title, body: cur.body, tags: cur.tags || '', date: md(cur.date),
+        topic: ((cur.section === cur.topic ? cur.section : cur.section + ' · ' + cur.topic) + (cur.year ? ' · ' + cur.year : '')).toUpperCase(), title: cur.title, body: cur.body, tags: cur.tags || '', date: md(cur.date),
         onTitle: patch('title'), tagList: tagsOf(cur).map((x) => ({ name: x, remove: rmTag(x) })), tagDraft,
         onDraft: (e) => { const v = e.target.value; if (v.indexOf(',') >= 0) commitTag(v); else this.setState({ tagDraft: v }); },
         onTagKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); commitTag(); } },
@@ -861,58 +781,6 @@ class Component extends DCLogic {
 
     const fabIsOpen = fabSec ? s.hOpen === sec : !!s.libChoose;
     const showComposer = () => setTimeout(() => { try { const el = document.getElementById('hcomp'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 80);
-    // agent
-    const chatOpen = !!s.chatOpen;
-    const listening = !!s.listening;
-    const msgs = (s.msgs || []).map((m) => ({
-      text: m.text,
-      align: m.role === 'user' ? 'flex-end' : 'flex-start',
-      bg: m.role === 'user' ? '#EDEDED' : '#222222',
-      fg: m.role === 'user' ? '#121212' : '#B5B5B5'
-    }));
-    const prompts = ["What's due today?", 'Plan my day', 'Summarize this week'].map((text) => ({
-      text, pick: () => this.setState({ draft: text })
-    }));
-    const agentCtx = () => {
-      const out = [];
-      try { out.push('Today is ' + new Date().toDateString() + '. Page open: ' + ((typeof document !== 'undefined' && document.title) || 'LifeOS') + '.'); } catch (e) {}
-      try { if (typeof habits !== 'undefined') out.push('Habits today: ' + habits.map((h) => h.name + (h.done ? ' (done)' : ' (not yet)')).join(', ') + '.'); } catch (e) {}
-      try { if (typeof taskGroups !== 'undefined') out.push('Tasks: ' + (taskGroups.length ? taskGroups.map((g) => g.label + ': ' + g.items.map((t) => t.title).join('; ')).join(' | ') : 'none') + '.'); } catch (e) {}
-      try { if (typeof perf !== 'undefined' && perf.overall) out.push('Performance: overall ' + perf.overall.text + '/5 (' + perf.overall.delta + '); ' + perf.cards.map((c) => c.name + ' ' + c.score + ' ' + c.hab).join('; ') + '; reviews saved: ' + perf.count + '.'); } catch (e) {}
-      return out.join('\n');
-    };
-    const sendMsg = async () => {
-      const st = this.state || {};
-      const text = (st.draft || '').trim();
-      if (!text) return;
-      if ((st.msgs || []).some((m) => m.pending)) return;
-      const prompt = "My LifeOS vault is attached. Before anything else, read AGENTS.md at its root and follow it. Then read whatever else you need from the vault. Never invent data. My request: " + text;
-      this.setState({ msgs: [...(st.msgs || []), { role: 'user', text }, { role: 'agent', text: 'Reading your vault\u2026', pending: true }], draft: '', thinking: false });
-      const done = (reply) => { const cur = ((this.state && this.state.msgs) || []).slice(); const k = cur.findIndex((m) => m.pending); const msg = { role: 'agent', text: reply }; if (k >= 0) cur[k] = msg; else cur.push(msg); this.setState({ msgs: cur }); };
-      if (window.vault && window.vault.ask) window.vault.ask(text, prompt, done); else done('The vault is not connected, so I cannot read it. Start the LifeOS server and refresh.');
-    };
-    const startVoice = () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { this.setState({ chatOpen: true, voiceNote: "Voice input isn't available in this view." }); return; }
-      try {
-        const rec = new SR();
-        rec.interimResults = true;
-        rec.continuous = true;
-        rec.onresult = (e) => {
-          let t = '';
-          for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-          this.setState({ draft: t });
-        };
-        rec.onend = () => this.setState({ listening: false });
-        rec.onerror = () => this.setState({ listening: false, voiceNote: "Couldn't use the microphone here." });
-        this._rec = rec;
-        rec.start();
-        this.setState({ chatOpen: true, listening: true, voiceNote: '' });
-      } catch (err) {
-        this.setState({ chatOpen: true, voiceNote: "Couldn't use the microphone here." });
-      }
-    };
-    const stopVoice = () => { try { if (this._rec) this._rec.stop(); } catch (err) {} this.setState({ listening: false }); };
     return {
       sidebarOpen: s.sidebarOpen !== false, railOpen: false,
       homeOpen: s.homeOpen !== false,
@@ -933,32 +801,6 @@ class Component extends DCLogic {
       secSource: sec === 'lifts' ? 'HEVY · NOT CONNECTED' : sec === 'runs' ? 'STRAVA · NOT CONNECTED' : '', hasSecSource: sec === 'lifts' || sec === 'runs',
       closeSec: () => { this.setState({ hSec: '', hOpen: '' }); try { window.scrollTo(0, 0); } catch (e) {} },
       isTracker: tab === 'tracker' && !sec, isInfo: tab === 'info' && !s.kg, isGraph: tab === 'info' && !!s.kg, toggleKg, kgShow: tab === 'info', kgOn: !!s.kg, kgBtnBg: s.kg ? '#EDEDED' : '#222222', kgBtnFg: s.kg ? '#121212' : '#D8D8D8', kg: kgVals,
-      chatOpen, listening, msgs, prompts, sendMsg,
-      noMsgs: msgs.length === 0,
-      draft: s.draft || '', voiceNote: s.voiceNote || '',
-      placeholder: listening ? 'Listening…' : 'Ask your vault',
-      agentRing: listening ? '#F5F5F5' : '#3A3A3A',
-      micBg: listening ? '#EDEDED' : '#222222',
-      micFg: listening ? '#121212' : '#D0D0D0',
-      closeChat: () => { stopVoice(); this.setState({ chatOpen: false }); },
-      onDraft: (e) => this.setState({ draft: e.target.value }),
-      onDraftKey: (e) => { if (e.key === 'Enter') sendMsg(); },
-      toggleMic: () => ((this.state || {}).listening ? stopVoice() : startVoice()),
-      noMenu: (e) => { if (e && e.preventDefault) e.preventDefault(); },
-      agentDown: () => {
-        this._long = false;
-        clearTimeout(this._lp);
-        this._lp = setTimeout(() => { this._long = true; startVoice(); }, 550);
-      },
-      agentUp: () => {
-        clearTimeout(this._lp);
-        if (this._long) stopVoice();
-      },
-      agentClick: () => {
-        if (this._long) { this._long = false; return; }
-        const st = this.state || {};
-        if (st.chatOpen) { stopVoice(); this.setState({ chatOpen: false }); } else this.setState({ chatOpen: true });
-      },
     };
   }
 }

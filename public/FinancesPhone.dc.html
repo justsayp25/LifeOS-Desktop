@@ -8,61 +8,15 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/shell.css">
 <style>
-  body { margin: 0; background: #121212; font-family: 'IBM Plex Sans', sans-serif; }
-  a { color: inherit; text-decoration: none; }
-  ::selection { background: rgba(255,255,255,0.22); }
-  button { font: inherit; color: inherit; }
   button:focus-visible, a:focus-visible { outline: 2px solid #BDBDBD; outline-offset: 2px; }
   h1, h2, p { margin: 0; }
-  input { font: inherit; color-scheme: dark; }
-  input::placeholder { color: #8A8A8A; }
-  input:focus-visible { outline: 2px solid #BDBDBD; outline-offset: 1px; }
-  @keyframes lgFade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes lgIn { 0% { opacity: 0; transform: translateY(22px) scale(0.82); filter: blur(10px); } 55% { opacity: 1; transform: translateY(-3px) scale(1.025); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
-  @keyframes lgItem { 0% { opacity: 0; transform: translateY(10px) scale(0.5); filter: blur(6px); } 65% { opacity: 1; transform: scale(1.1); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
-  .lg-item { transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s; }
-  .lg-item:active { transform: scale(0.88); background: rgba(255,255,255,0.14); }
   @media (prefers-reduced-motion: reduce) { .lg-anim, .lg-item { animation: none !important; transition: none !important; } }
-  @keyframes agIn { 0% { opacity: 0; transform: translateY(28px) scale(0.8); filter: blur(10px); } 60% { opacity: 1; transform: translateY(-4px) scale(1.015); filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
-  @media (prefers-reduced-motion: reduce) { .ag-anim { animation: none !important; } }
-  @keyframes pgFade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes pgUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  h1 { animation: pgUp 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  section, article, svg:not([width="22"]):not([width="14"]):not([width="16"]):not([width="18"]):not([width="20"]) { animation: pgFade 0.45s ease backwards; }
-  button[style*="border-radius: 16px"], div[style*="background: #1A1A1A"][style*="border-radius: 16px"] { animation: pgUp 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  button[style*="border-radius: 16px"]:nth-child(2), div[style*="border-radius: 16px"]:nth-child(2) { animation-delay: 0.03s; }
-  button[style*="border-radius: 16px"]:nth-child(3), div[style*="border-radius: 16px"]:nth-child(3) { animation-delay: 0.06s; }
-  button[style*="border-radius: 16px"]:nth-child(4), div[style*="border-radius: 16px"]:nth-child(4) { animation-delay: 0.09s; }
-  button[style*="border-radius: 16px"]:nth-child(n+5), div[style*="border-radius: 16px"]:nth-child(n+5) { animation-delay: 0.12s; }
-  button:not(.lg-scrim), a { transition: transform 0.16s ease, opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease; }
-  button:not(.lg-scrim):active { transform: scale(0.97); }
-  @media (hover: hover) { button:not(.lg-scrim):hover, a:hover { opacity: 0.88; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-  .rt-ed { outline: none; word-break: break-word; }
-  .rt-ed:empty::before { content: attr(data-ph); color: #8A8A8A; pointer-events: none; }
-  .rt-ed b, .rt-ed strong { font-weight: 700; color: #F5F5F5; }
-  .rt-ed h1 { margin: 0.4em 0 0.2em; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px; line-height: 1.2; color: #F5F5F5; }
-  .rt-ed h2 { margin: 0.4em 0 0.2em; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px; line-height: 1.25; color: #F5F5F5; }
-  .rt-ed font[size="2"] { font-size: 13px; }
-  .rt-ed ul { margin: 6px 0; padding-left: 22px; }
   /* rt-rich */
-  .rt-ed i, .rt-ed em { font-style: italic; }
-  .rt-ed h3 { margin: 0.5em 0 0.2em; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; line-height: 1.3; color: #F5F5F5; }
-  .rt-ed h4, .rt-ed h5, .rt-ed h6 { margin: 0.5em 0 0.2em; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px; line-height: 1.3; color: #E4E4E4; }
-  .rt-ed blockquote { margin: 4px 0; padding: 2px 0 2px 12px; border-left: 3px solid #4A4A4A; color: #BDBDBD; }
-  .rt-ed code { font-family: 'IBM Plex Mono', monospace; font-size: 0.88em; background: #2A2A2A; padding: 1px 5px; border-radius: 5px; }
-  .rt-ed mark { background: #5A5026; color: #F5F5F5; padding: 0 2px; border-radius: 3px; }
   .rt-ed s { opacity: 0.7; }
-  .rt-ed ul, .rt-ed ol { margin: 4px 0; padding-left: 22px; }
-  .rt-ed ul { list-style: disc; } .rt-ed ol { list-style: decimal; }
-  .rt-ed li { margin: 2px 0; }
-  .rt-ed hr { border: 0; border-top: 1px solid #333; margin: 10px 0; }
-  .rt-ed a { cursor: pointer; }
-  .rt-ed.rt-inline > div { display: inline; }
 </style>
 </helmet>
 
@@ -73,53 +27,13 @@
 
   <!-- QUICK CAPTURE -->
   <!-- AGENT BUTTON -->
-  <button type="button" aria-label="Open agent (hold to talk)" aria-expanded="{{chatOpen}}" onClick="{{agentClick}}" onPointerDown="{{agentDown}}" onPointerUp="{{agentUp}}" onPointerCancel="{{agentUp}}" onContextMenu="{{noMenu}}" style="position: absolute; left: 50%; margin-left: -26px; bottom: 22px; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #000000; border: 1.5px solid {{agentRing}}; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 6px 18px rgba(0,0,0,0.6); z-index: 30;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #F5F5F5;"></span></button>
 
-  <sc-if value="{{chatOpen}}" hint-placeholder-val="{{ false }}">
-  <section aria-label="Agent" class="ag-anim" style="transform-origin: 50% 100%; animation: agIn 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; position: absolute; left: 12px; right: 12px; top: 56px; bottom: 96px; display: flex; flex-direction: column; box-sizing: border-box; border-radius: 20px; background: #1A1A1A; border: 1px solid #2E2E2E; box-shadow: 0 16px 48px rgba(0,0,0,0.6); z-index: 25; overflow: hidden;">
-    <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 16px; border-bottom: 1px solid #262626;">
-      <span style="display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: #F5F5F5;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F5F5F5;"></span>Agent</span>
-      <button type="button" onClick="{{closeChat}}" aria-label="Close agent" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: #B5B5B5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
-    </div>
-    <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
-      <sc-if value="{{noMsgs}}" hint-placeholder-val="{{ true }}">
-        <div style="margin: auto 0; display: flex; flex-direction: column; gap: 12px;">
-          <p style="font-size: 14px; line-height: 1.5; color: #A8A8A8;">Ask Claude about your day, tasks and habits. It can't read your vault yet.</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <sc-for list="{{prompts}}" as="q" hint-placeholder-count="3">
-              <button type="button" onClick="{{q.pick}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; background: #222222; border: 1px solid #333; cursor: pointer; font-size: 13px; color: #D0D0D0;">{{q.text}}</button>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-      <sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
-        <div style="align-self: {{m.align}}; max-width: 85%; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.45; background: {{m.bg}}; color: {{m.fg}}; white-space: pre-wrap; overflow-wrap: anywhere;">{{m.text}}</div>
-      </sc-for>
-    </div>
-    <sc-if value="{{voiceNote}}" hint-placeholder-val="{{ false }}">
-      <p style="padding: 0 16px 8px; font-size: 12.5px; color: #B5B5B5;">{{voiceNote}}</p>
-    </sc-if>
-    <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid #262626;">
-      <input type="text" aria-label="Message the agent" placeholder="{{placeholder}}" value="{{draft}}" onInput="{{onDraft}}" onKeyDown="{{onDraftKey}}" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 14px;">
-      <button type="button" onClick="{{toggleMic}}" aria-label="Voice input" aria-pressed="{{listening}}" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: {{micBg}}; border: 1px solid #333; color: {{micFg}};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
-      <button type="button" onClick="{{sendMsg}}" aria-label="Send" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #EDEDED; border: 0; color: #121212;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
-    </div>
-  </section>
-  </sc-if>
 
   <!-- BOTTOM TABS -->
   <sc-if value="{{fabShow}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{fabAction}}" aria-label="{{fabLabel}}" aria-expanded="{{fabOpen}}" style="position: absolute; right: 16px; bottom: 96px; width: 52px; height: 52px; border: 1px solid #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #222222; color: #D8D8D8; box-shadow: 0 6px 18px rgba(0,0,0,0.6); z-index: {{fabZ}};"><svg style="transform: rotate({{fabRot}}); transition: transform 0.15s;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button></sc-if>
   <sc-if value="{{fin.open}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; z-index: 44;"><button type="button" onClick="{{fin.cancel}}" aria-label="Close" class="lg-anim" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: rgba(0,0,0,0.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); cursor: default; animation: lgFade 0.22s ease-out backwards;"></button><div id="fcomp" role="dialog" aria-label="New entry" class="lg-anim" style="position: absolute; z-index: 45; left: 12px; right: 12px; top: 56px; max-height: calc(100% - 190px); overflow-y: auto; box-sizing: border-box; padding: 14px; border-radius: 28px; display: flex; flex-direction: column; gap: 10px; background: rgba(46,46,46,0.55); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(255,255,255,0.05), 0 16px 40px rgba(0,0,0,0.5); transform-origin: 85% 100%; animation: lgIn 0.46s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;"><div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">ASSET</span><div style="display: flex; flex-wrap: wrap; gap: 8px;"><sc-for list="{{fin.chips}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; cursor: pointer; font-size: 13.5px; background: {{c.bg}}; color: {{c.fg}}; border: 1px solid {{c.bd}};">{{c.name}}</button></sc-for></div></div><div style="display: flex; gap: 8px;"><sc-for list="{{fin.kinds}}" as="k" hint-placeholder-count="2"><button type="button" onClick="{{k.pick}}" style="flex: 1; min-height: 44px; border-radius: 12px; cursor: pointer; font-size: 14px; background: {{k.bg}}; color: {{k.fg}}; border: 1px solid {{k.bd}};">{{k.label}}</button></sc-for></div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;"><label style="display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">AMOUNT (₱)</span><input type="text" inputmode="decimal" aria-label="Amount" value="{{fin.amt}}" onInput="{{fin.onAmt}}" onKeyDown="{{fin.onKey}}" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 16px;"></label><label style="display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">DATE</span><input type="date" aria-label="Date" value="{{fin.date}}" onInput="{{fin.onDate}}" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px; background: #222222; border: 1px solid #333; color: #F5F5F5; font-size: 16px;"></label></div><sc-if value="{{fin.hasErr}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #B5B5B5;">{{fin.err}}</p></sc-if><div style="display: flex; justify-content: flex-end; gap: 6px;"><button type="button" onClick="{{fin.cancel}}" style="height: 44px; padding: 0 14px; background: none; border: 0; cursor: pointer; font-size: 13.5px; color: #B5B5B5;">Cancel</button><button type="button" onClick="{{fin.submit}}" aria-label="Add entry" style="height: 44px; padding: 0 18px; border-radius: 12px; background: #EDEDED; border: 0; cursor: pointer; font-size: 14px; font-weight: 500; color: #121212;">Add</button></div></div></div></sc-if>
-  <sc-if value="{{navOpen}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; z-index: 60;"><button type="button" onClick="{{closeNav}}" aria-label="Close menu" class="lg-anim" style="position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: rgba(0,0,0,0.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); cursor: default; animation: lgFade 0.22s ease-out backwards;"></button><nav aria-label="{{navTitle}}" class="lg-anim" style="position: absolute; z-index: 41; left: 16px; right: 16px; bottom: 92px; height: 64px; box-sizing: border-box; padding: 0 8px; border-radius: 32px; display: flex; align-items: center; justify-content: space-around; background: rgba(46,46,46,0.55); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(255,255,255,0.05), 0 16px 40px rgba(0,0,0,0.5); transform-origin: 50% 100%; animation: lgIn 0.46s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;"><sc-for list="{{navItems}}" as="n" hint-placeholder-count="5"><a href="{{n.href}}" onClick="{{n.close}}" aria-label="{{n.t}}" class="lg-item" style="flex: 1 0 44px; min-width: 44px; height: 48px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 24px; color: {{n.color}}; animation: lgItem 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) {{n.delay}} backwards;"><sc-if value="{{n.iTasks}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></sc-if><sc-if value="{{n.iCalendar}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path></svg></sc-if><sc-if value="{{n.iProjects}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z"></path></svg></sc-if><sc-if value="{{n.iHealth}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></sc-if><sc-if value="{{n.iMMA}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V8.3a2.3 2.3 0 0 1 4.6 0V10"></path><path d="M13.6 9.8a2.3 2.3 0 0 1 4.4.9V15a5.5 5.5 0 0 1-5.5 5.5h-1A5.5 5.5 0 0 1 6 15v-2.7c0-1.1.9-1.8 1.8-1.8H9"></path><rect x="7.5" y="16" width="9" height="4.2" rx="1.6"></rect></svg></sc-if><sc-if value="{{n.iSpiritual}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"></path><path d="M6 8h12"></path></svg></sc-if><sc-if value="{{n.iWork}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></sc-if><sc-if value="{{n.iFinances}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg></sc-if><sc-if value="{{n.iJournal}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg></sc-if><sc-if value="{{n.iCollege}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 10-10-5-10 5 10 5 10-5Z M6 12v5c3 3 9 3 12 0v-5"></path></svg></sc-if><sc-if value="{{n.iLanguages}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6 M4 14l6-6 2-3 M2 5h12 M7 2h1 m22 22-5-10-5 10 M14 18h6"></path></svg></sc-if><sc-if value="{{n.iSelfStudy}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5 M9 18h6 M10 22h4"></path></svg></sc-if><sc-if value="{{n.iResources}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z"></path></svg></sc-if><sc-if value="{{n.iPeople}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8"></path></svg></sc-if><sc-if value="{{n.iPlaces}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6"></path></svg></sc-if></a></sc-for></nav></div></sc-if>
-  <nav aria-label="Main" style="position: absolute; z-index: 25; left: 16px; right: 16px; bottom: 16px; height: 64px; box-sizing: border-box; padding: 0 14px; border-radius: 32px; display: flex; align-items: center; justify-content: space-around; background: #1E1E1E; border: 1px solid #2E2E2E; box-shadow: 0 10px 28px rgba(0,0,0,0.55);">
-    <a href="Phone.dc.html" aria-label="Home" onPointerDown="{{navDownHome}}" onPointerUp="{{navUp}}" onPointerCancel="{{navUp}}" onContextMenu="{{noMenu}}" onClick="{{navClick}}" style="width: 56px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: transparent; color: #9A9A9A;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7"></path><path d="M5 10v10a1 1 0 0 0 1 1h3v-6h6v6h3a1 1 0 0 0 1-1V10"></path></svg></a>
-    <a href="AreasPhone.dc.html" aria-label="Areas" onPointerDown="{{navDownAreas}}" onPointerUp="{{navUp}}" onPointerCancel="{{navUp}}" onContextMenu="{{noMenu}}" onClick="{{navClick}}" aria-current="page" style="width: 56px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: #2C2C2C; color: #F5F5F5;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
-    <span aria-hidden="true" style="width: 60px; flex: 0 0 60px;"></span>
-    <a href="KnowledgePhone.dc.html" aria-label="Knowledge" onPointerDown="{{navDownKnowledge}}" onPointerUp="{{navUp}}" onPointerCancel="{{navUp}}" onContextMenu="{{noMenu}}" onClick="{{navClick}}" style="width: 56px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: transparent; color: #9A9A9A;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg></a>
-    <a href="PerformancePhone.dc.html" aria-label="Performance" style="width: 56px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: transparent; color: #9A9A9A;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg></a>
-  </nav>
-  <div style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 18px 16px 96px; display: flex; flex-direction: column;">
-      <sc-if value="{{fin.inList}}" hint-placeholder-val="{{ true }}"><a href="AreasPhone.dc.html" aria-label="Back to Areas" style="width: 44px; min-height: 44px; margin-left: -14px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; font-size: 14px; color: #B5B5B5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a><div style="margin-top: 6px;"><h1 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; color: #F5F5F5;">Finances</h1></div><section style="margin-top: 16px; box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 10px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">TOTAL</span><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 40px; line-height: 1.05; letter-spacing: -0.02em; color: #F5F5F5;">{{fin.total}}</p><div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{fin.topLabel}}</span><div style="position: relative;"><svg viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Total money over time" style="width: 100%; height: 140px; display: block;"><defs><linearGradient id="finfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5" stop-opacity="0.16"></stop><stop offset="1" stop-color="#F5F5F5" stop-opacity="0"></stop></linearGradient></defs><path d="{{fin.grid}}" fill="none" stroke="#2A2A2A" stroke-width="1" vector-effect="non-scaling-stroke"></path><path d="M0 159.5 L600 159.5" fill="none" stroke="#333" stroke-width="1" vector-effect="non-scaling-stroke"></path><path d="{{fin.area}}" fill="url(#finfill)"></path><path d="{{fin.line}}" fill="none" stroke="#F5F5F5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><sc-if value="{{fin.hasNote}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #8A8A8A;">{{fin.chartNote}}</span></sc-if></div><div style="display: flex; justify-content: space-between;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{fin.firstD}}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{fin.lastD}}</span></div></div></section><h2 style="margin: 28px 0 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5;">Assets</h2><div style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 12px;"><sc-for list="{{fin.assets}}" as="a" hint-placeholder-count="8"><button type="button" onClick="{{a.open}}" aria-label="{{a.label}}" style="text-align: left; min-height: 44px; box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column; gap: 8px; cursor: pointer;"><span style="font-size: 14px; color: #C8C8C8;">{{a.name}}</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px; color: #F5F5F5;">{{a.value}}</span><span style="display: block; height: 4px; border-radius: 2px; background: #2A2A2A; overflow: hidden;"><span style="display: block; height: 4px; background: #D8D8D8; width: {{a.barW}};"></span></span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{a.pct}} OF TOTAL</span></button></sc-for></div></sc-if>
+<sc-if value="{{fin.inList}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{fz.openSpend}}" aria-label="Spend or withdraw" style="position:fixed;left:16px;bottom:96px;z-index:24;width:52px;height:52px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1F1F1F;border:1px solid #333;color:#F5F5F5;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><button type="button" onClick="{{fz.openDep}}" aria-label="Deposit" style="position:fixed;right:16px;bottom:96px;z-index:24;width:52px;height:52px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1F1F1F;border:1px solid #333;color:#F5F5F5;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></sc-if><sc-if value="{{fz.sheet}}" hint-placeholder-val="{{ false }}"><div style="position:fixed;inset:0;z-index:70;"><button type="button" onClick="{{fz.closeSheet}}" aria-label="Close" style="position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:rgba(0,0,0,0.35);cursor:default;"></button><div role="dialog" aria-label="{{fz.sheetT}}" style="position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 24px));top:56px;max-height:calc(100% - 150px);overflow-y:auto;box-sizing:border-box;padding:16px;border-radius:28px;background:rgba(24,24,24,0.94);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,0.14);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 16px 40px rgba(0,0,0,0.5);"><div style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;align-items:baseline;justify-content:space-between;"><span style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:20px;">{{fz.sheetT}}</span><span style="font-size:12.5px;color:#8A8A8A;">{{fz.sheetSub}}</span></div><sc-if value="{{fz.isMinus}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:4px;padding:3px;border-radius:12px;background:#222222;border:1px solid #333;"><sc-for list="{{fz.modeOpts}}" as="p" hint-placeholder-count="2"><button type="button" onClick="{{p.pick}}" style="flex:1;height:36px;border:0;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;background:{{p.bg}};color:{{p.fg}};">{{p.name}}</button></sc-for></div></sc-if><sc-if value="{{fz.isAsset}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:4px;padding:3px;border-radius:12px;background:#222222;border:1px solid #333;"><sc-for list="{{fz.kindOpts}}" as="p" hint-placeholder-count="2"><button type="button" onClick="{{p.pick}}" style="flex:1;height:36px;border:0;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;background:{{p.bg}};color:{{p.fg}};">{{p.name}}</button></sc-for></div></sc-if><input type="text" inputmode="decimal" aria-label="Amount" placeholder="Amount (₱)" value="{{fz.amt}}" onInput="{{fz.onAmt}}" style="height:44px;box-sizing:border-box;padding:0 12px;border-radius:12px;background:#222222;border:1px solid #333;color:#F5F5F5;font-size:14px;width:100%;font-size:18px;height:52px;"><sc-if value="{{fz.isSpend}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;letter-spacing:0.1em;color:#8A8A8A;flex-basis:100%;">CATEGORY</span><div style="display:flex;flex-wrap:wrap;gap:6px;"><sc-for list="{{fz.catOpts}}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{p.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;cursor:pointer;font-size:13px;background:{{p.bg}};color:{{p.fg}};border:1px solid {{p.border}};">{{p.name}}</button></sc-for></div></sc-if><sc-if value="{{fz.showAssets}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;letter-spacing:0.1em;color:#8A8A8A;flex-basis:100%;">{{fz.assetLbl}}</span><div style="display:flex;flex-wrap:wrap;gap:6px;"><sc-for list="{{fz.assetOpts}}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{p.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;cursor:pointer;font-size:13px;background:{{p.bg}};color:{{p.fg}};border:1px solid {{p.border}};">{{p.name}}</button></sc-for></div></sc-if><sc-if value="{{fz.isSpend}}" hint-placeholder-val="{{ false }}"><input type="text" aria-label="Note" placeholder="Note (optional)" value="{{fz.note}}" onInput="{{fz.onNote}}" style="height:44px;box-sizing:border-box;padding:0 12px;border-radius:12px;background:#222222;border:1px solid #333;color:#F5F5F5;font-size:14px;width:100%;"></sc-if><div style="display:flex;flex-wrap:wrap;gap:6px;"><sc-for list="{{fz.dayOpts}}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{p.pick}}" style="min-height:40px;padding:0 14px;border-radius:999px;cursor:pointer;font-size:13px;background:{{p.bg}};color:{{p.fg}};border:1px solid {{p.border}};">{{p.name}}</button></sc-for></div><sc-if value="{{fz.hasErr}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#E07070;">{{fz.err}}</span></sc-if><div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;"><sc-if value="{{fz.isAsset}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{fz.history}}" style="height:44px;padding:0 14px;margin-right:auto;background:none;border:0;cursor:pointer;font-size:13.5px;color:#B5B5B5;">History</button></sc-if><button type="button" onClick="{{fz.closeSheet}}" style="height:44px;padding:0 14px;background:none;border:0;cursor:pointer;font-size:13.5px;color:#B5B5B5;">Cancel</button><button type="button" onClick="{{fz.save}}" style="height:44px;padding:0 18px;border:0;border-radius:12px;cursor:pointer;font-size:13.5px;font-weight:600;background:#EDEDED;color:#121212;">{{fz.btn}}</button></div></div></div></div></sc-if>  <div style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 18px 16px 96px; display: flex; flex-direction: column;">
+      <sc-if value="{{fin.inList}}" hint-placeholder-val="{{ true }}"><a href="AreasPhone.dc.html" aria-label="Back to Areas" style="width: 44px; min-height: 44px; margin-top: 16px; margin-left: -14px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; font-size: 14px; color: #B5B5B5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a><div style="margin-top: 10px;"><h1 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:34px;line-height:1.05;letter-spacing:-0.02em;color:#F5F5F5;">Finances</h1></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;"><section style="background:#1A1A1A;border:1px solid #292929;border-radius:16px;padding:16px;box-sizing:border-box;"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">NET WORTH</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">ALL TIME</span></div><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;"><span style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:38px;line-height:1;">{{fz.total}}</span><span style="font-size:12.5px;color:{{fz.netCol}};">{{fz.net}}</span></div><sc-if value="{{fz.hasChart}}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;"><svg width="100%" height="120" viewBox="0 0 600 160" preserveAspectRatio="none" style="display:block;" aria-hidden="true"><defs><linearGradient id="fznw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDEDED" stop-opacity="0.2"/><stop offset="1" stop-color="#EDEDED" stop-opacity="0"/></linearGradient></defs><path d="{{fin.grid}}" fill="none" stroke="#222" stroke-width="1" vector-effect="non-scaling-stroke"></path><path d="{{fin.area}}" fill="url(#fznw)"></path><path d="{{fin.line}}" fill="none" stroke="#EDEDED" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg><div style="display:flex;justify-content:space-between;padding-top:4px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;font-size:9.5px;">{{fin.firstD}}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;font-size:9.5px;">{{fin.lastD}}</span></div></div></sc-if><sc-if value="{{fz.noChart}}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;font-size:10px;padding:18px 0 4px;">{{fin.chartNote}}</div></sc-if><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;"><sc-if value="{{fz.hasRun}}" hint-placeholder-val="{{ false }}"><span style="padding:7px 12px;border-radius:999px;background:#222;border:1px solid #333;font-size:12.5px;color:#D5D5D5;">{{fz.runTxt}}</span></sc-if><sc-if value="{{fz.hasYear}}" hint-placeholder-val="{{ false }}"><span style="padding:7px 12px;border-radius:999px;background:#222;border:1px solid #333;font-size:12.5px;color:#D5D5D5;">{{fz.yearTxt}}</span></sc-if></div></section><section style="background:#1A1A1A;border:1px solid #292929;border-radius:16px;padding:16px;box-sizing:border-box;"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;"><span>{{fz.monthName}}</span></span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">{{fz.usedTxt}}</span></div><div style="display:flex;align-items:baseline;gap:8px;"><span style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:34px;line-height:1;">{{fz.spent}}</span><span style="font-size:13px;color:#8A8A8A;">of {{fz.budget}}</span></div><div style="position:relative;height:8px;border-radius:4px;background:#262626;margin:12px 0 6px;"><span style="position:absolute;left:0;top:0;bottom:0;width:{{fz.used}};background:#EDEDED;border-radius:4px;"></span><span style="position:absolute;left:{{fz.paceL}};top:-3px;bottom:-3px;width:2px;background:#D9A441;"></span></div><div style="display:flex;justify-content:space-between;font-size:12px;color:#8A8A8A;"><span>{{fz.leftTxt}}</span><span style="color:#D9A441;">{{fz.paceTxt}}</span></div><div style="margin-top:16px;position:relative;height:100px;display:flex;align-items:flex-end;gap:2px;padding:0 2px;box-sizing:border-box;"><sc-for list="{{fz.bars}}" as="b" hint-placeholder-count="22"><span style="flex:1;min-width:0;height:{{b.h}};background:{{b.c}};border-radius:2.5px;"></span></sc-for><span style="position:absolute;left:0;right:0;bottom:{{fz.pace}};border-top:1.2px dashed #D9A441;"></span></div><div style="display:flex;justify-content:space-between;padding:4px 2px 0;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;font-size:9.5px;">DAY 1</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;font-size:9.5px;">TODAY</span></div><div style="margin-top:12px;"><sc-for list="{{fz.cats}}" as="c" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:10px;padding:7px 0;"><span style="width:76px;font-size:13px;color:#B5B5B5;">{{c.name}}</span><span style="flex:1;height:6px;border-radius:3px;background:#262626;overflow:hidden;"><span style="display:block;height:100%;width:{{c.w}};background:{{c.col}};border-radius:3px;"></span></span><span style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:14px;min-width:64px;text-align:right;">{{c.v}}</span></div></sc-for></div></section><sc-if value="{{fz.hasRecent}}" hint-placeholder-val="{{ false }}"><section style="background:#1A1A1A;border:1px solid #292929;border-radius:16px;padding:16px;box-sizing:border-box;"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">RECENT</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">LATEST ENTRIES</span></div><sc-for list="{{fz.recent}}" as="r" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #262626;"><span style="flex:1;min-width:0;font-size:14px;">{{r.title}}<span style="display:block;font-size:11.5px;color:#8A8A8A;margin-top:1px;">{{r.sub}}</span></span><span style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:15px;color:{{r.col}};">{{r.amt}}</span></div></sc-for></section></sc-if><section style="background:#1A1A1A;border:1px solid #292929;border-radius:16px;padding:16px;box-sizing:border-box;"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">ASSETS</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8A8A8A;">8</span></div><div style="display:flex;gap:3px;height:10px;margin-bottom:6px;"><sc-for list="{{fz.strip}}" as="s" hint-placeholder-count="8"><span style="flex:{{s.flex}};background:{{s.col}};border-radius:3px;"></span></sc-for></div><div><sc-for list="{{fz.assets}}" as="a" hint-placeholder-count="8"><button type="button" onClick="{{a.open}}" aria-label="{{a.name}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:11px 0;background:none;border:0;border-top:1px solid #262626;cursor:pointer;text-align:left;color:inherit;"><span style="flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1F1F1F;border:1px solid #3A3A3A;font-size:13px;font-weight:600;color:#F5F5F5;"><sc-if value="{{a.isStock}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"></path><path d="M14 6h7v7"></path></svg></sc-if><sc-if value="{{a.isBank}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"></path><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"></path><path d="M3 20h18"></path></svg></sc-if><sc-if value="{{a.isCash}}" hint-placeholder-val="{{ false }}">₱</sc-if></span><span style="flex:1;min-width:0;font-size:14px;">{{a.name}}<span style="display:block;font-size:11.5px;color:#8A8A8A;margin-top:1px;">{{a.pct}}</span></span><svg width="64" height="26" viewBox="0 0 64 26" style="display:block;flex:0 0 auto;"><path d="{{a.spark}}" fill="none" stroke="#B5B5B5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:#F5F5F5;font-size:15px;min-width:78px;text-align:right;">{{a.bal}}</span></button></sc-for></div></section></div></sc-if>
       <sc-if value="{{fin.inAsset}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{fin.back}}" aria-label="Back to Finances" style="width: 44px; min-height: 44px; margin-left: -14px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; font-size: 14px; color: #B5B5B5;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><div style="margin-top: 6px;"><h1 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; color: #F5F5F5;">{{fin.assetName}}</h1></div><p style="margin: 6px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px; color: #F5F5F5;">{{fin.assetValue}}</p><section style="margin-top: 16px; box-sizing: border-box; padding: 16px; border-radius: 16px; background: #1A1A1A; border: 1px solid #292929; display: flex; flex-direction: column;"><h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; color: #F5F5F5; margin-bottom: 8px;">Log</h2><sc-if value="{{fin.noRows}}" hint-placeholder-val="{{ true }}"><p style="margin: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #8A8A8A;">NO ENTRIES YET</p></sc-if><sc-for list="{{fin.rows}}" as="r" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid #242424;"><span style="flex: 0 0 auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8A8A8A;">{{r.date}}</span><span style="flex: 1; min-width: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8A8A8A;">{{r.kindText}}</span><span style="font-size: 15px; color: #EDEDED;">{{r.amount}}</span><button type="button" onClick="{{r.del}}" aria-label="{{r.delLabel}}" style="width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: #8A8A8A;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div></sc-for></section></sc-if>
   </div>
 
@@ -128,33 +42,6 @@
 <script type="text/x-dc" data-dc-script data-props='{"hour12":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   componentDidMount() {
-    // island: slide the active pill from the previous section to this one
-    try {
-      const go = () => {
-        const nav = document.querySelector('nav[aria-label="Main"]');
-        const cur = nav && nav.querySelector('a[aria-current]');
-        if (!cur || !cur.animate) return;
-        const name = cur.getAttribute('aria-label');
-        let prev = '';
-        try { prev = window.sessionStorage.getItem('lifeos-island') || ''; window.sessionStorage.setItem('lifeos-island', name); } catch (e) {}
-        const old = prev && prev !== name ? nav.querySelector('a[aria-label="' + prev + '"]') : null;
-        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduce) return;
-        const ease = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
-        if (old) {
-          const a = old.getBoundingClientRect(), b = cur.getBoundingClientRect();
-          const dx = (a.left + a.width / 2) - (b.left + b.width / 2);
-          cur.animate([
-            { transform: 'translateX(' + dx + 'px) scale(1, 1)' },
-            { transform: 'translateX(' + dx * 0.45 + 'px) scale(1.5, 0.9)', offset: 0.42 },
-            { transform: 'translateX(0) scale(1, 1)' }
-          ], { duration: 620, easing: ease });
-        } else {
-          cur.animate([{ transform: 'scale(0.6)', opacity: 0.4 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 480, easing: ease });
-        }
-      };
-      setTimeout(go, 40);
-    } catch (e) {}
   }
   renderVals() {
     const s = this.state || {};
@@ -219,6 +106,73 @@ class Component extends DCLogic {
     }));
     const chips = ASSETS.map((a) => { const on = f.asset === a; return { name: a, bg: on ? '#EDEDED' : '#222222', fg: on ? '#121212' : '#D0D0D0', bd: on ? '#EDEDED' : '#333', pick: () => setF({ asset: a, err: '' }) }; });
     const kinds = [['deposit', 'Deposit'], ['withdraw', 'Withdraw']].map(([id, label]) => { const on = f.kind === id; return { label, bg: on ? '#EDEDED' : '#222222', fg: on ? '#121212' : '#D0D0D0', bd: on ? '#EDEDED' : '#333', pick: () => setF({ kind: id, err: '' }) }; });
+
+       // ---- redesigned Finances (net worth, spending, assets) ----
+       const FZ_CATS = ['Food', 'Transport', 'School', 'Bills', 'Health', 'Fun', 'Other'];
+       const FZ_COL = { Food: '#EDEDED', Transport: '#CFCFCF', School: '#B5B5B5', Bills: '#9A9A9A', Health: '#7FA88A', Fun: '#D9A441', Other: '#5A5A5A' };
+       const FZ_SH = ['#EDEDED', '#D2D2D2', '#B8B8B8', '#9E9E9E', '#868686', '#6E6E6E', '#585858', '#444444'];
+       const fzBudget = s.fBudget || 15000;
+       const fzNow = new Date(); const fzYm = todayStr.slice(0, 7); const fzDim = new Date(fzNow.getFullYear(), fzNow.getMonth() + 1, 0).getDate(); const fzDay = fzNow.getDate();
+       const fzMon = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][fzNow.getMonth()];
+       const fzSpend = entries.filter((e) => e.kind === 'withdraw' && e.cat && String(e.date).slice(0, 7) === fzYm);
+       const fzSpent = fzSpend.reduce((n, e) => n + e.amt, 0);
+       const fzCat = {}; FZ_CATS.forEach((c) => { fzCat[c] = 0; }); fzSpend.forEach((e) => { fzCat[FZ_CATS.indexOf(e.cat) >= 0 ? e.cat : 'Other'] += e.amt; });
+       const fzCmax = Math.max.apply(null, FZ_CATS.map((c) => fzCat[c]).concat([1]));
+       const fzDaily = Array.from({ length: fzDay }, () => 0); fzSpend.forEach((e) => { const d = parseInt(String(e.date).slice(8, 10), 10); if (d >= 1 && d <= fzDay) fzDaily[d - 1] += e.amt; });
+       const fzDmax = Math.max.apply(null, fzDaily.concat([fzBudget / fzDim, 1]));
+       const fzBars = fzDaily.map((v, i) => ({ h: Math.max(2, Math.round(v / fzDmax * 92)) + 'px', c: i === fzDaily.length - 1 ? '#EDEDED' : '#4A4A4A' }));
+       const fzPace = Math.round(fzBudget / fzDim / fzDmax * 92);
+       const fzLeft = fzBudget - fzSpent;
+       const fzMonthNet = entries.filter((e) => String(e.date).slice(0, 7) === fzYm).reduce((n, e) => n + (e.kind === 'deposit' ? e.amt : -e.amt), 0);
+       const fzAgo = (() => { const d = new Date(fzNow); d.setFullYear(d.getFullYear() - 1); return dk(d); })();
+       const fzPrev = entries.filter((e) => e.date <= fzAgo).reduce((n, e) => n + (e.kind === 'deposit' ? e.amt : -e.amt), 0);
+       const fz90 = (() => { const d = new Date(fzNow); d.setDate(d.getDate() - 90); const k = dk(d); return entries.filter((e) => e.kind === 'withdraw' && e.cat && e.date >= k).reduce((n, e) => n + e.amt, 0); })();
+       const fzRun = fz90 > 0 && total > 0 ? (total / (fz90 / 3)).toFixed(1) : '';
+       const fzYear = fzPrev > 0 ? Math.round((total - fzPrev) / fzPrev * 100) : null;
+       const fzSorted = ASSETS.slice().sort((a, b) => bal[b] - bal[a]);
+       const fzSpark = (a) => { const es = entries.filter((e) => e.asset === a).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)); const v = []; let r = 0; es.forEach((e) => { r += e.kind === 'deposit' ? e.amt : -e.amt; v.push(r); }); const pts = v.slice(-7); if (pts.length < 2) return 'M1 13 L63 13'; const lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts) > lo ? Math.max.apply(null, pts) : lo + 1; return pts.map((x, i) => (i ? 'L' : 'M') + (1 + i * 62 / (pts.length - 1)).toFixed(1) + ' ' + (3 + 20 * (1 - (x - lo) / (hi - lo))).toFixed(1)).join(' '); };
+       const fzAssets = fzSorted.map((a, i) => ({ name: a, ini: a.charAt(0), isStock: a === 'DragonFi' || a === 'GoTrade', isCash: a === 'Cash', isBank: a !== 'DragonFi' && a !== 'GoTrade' && a !== 'Cash', bal: peso(bal[a]), pct: (total > 0 && bal[a] > 0 ? Math.round(bal[a] / total * 100) : 0) + '% of total', spark: fzSpark(a), open: () => this.setState({ fzo: 'asset', fzasset: a, fzkind: 'deposit', fzamt: '', fznote: '', fzday: 0, fzerr: '' }) }));
+       const fzStrip = fzSorted.map((a, i) => ({ flex: Math.max(1, Math.round(bal[a])), col: FZ_SH[i] }));
+       const fzRecent = entries.slice().sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0)).slice(0, 6).map((e) => ({ title: e.cat ? e.cat + (e.note ? ' · ' + e.note : '') : (e.kind === 'deposit' ? 'Deposit' : 'Withdraw'), sub: e.asset + ' · ' + md(e.date), amt: (e.kind === 'deposit' ? '+' : '−') + peso(e.amt), col: e.kind === 'deposit' ? '#7FA88A' : '#F5F5F5' }));
+       const fzo = s.fzo || '';
+       const fzset = (o) => this.setState(o);
+       const fzchip = (name, on, fn) => ({ name, bg: on ? '#EDEDED' : '#222222', fg: on ? '#121212' : '#D5D5D5', border: on ? '#EDEDED' : '#333', pick: fn });
+       const fzcat = s.fzcat || 'Food', fzasset = s.fzasset || 'GCash', fzkind = s.fzkind || 'deposit', fzday = s.fzday || 0;
+       const fzDate = () => { if (!fzday) return todayStr; const d = new Date(fzNow); d.setDate(d.getDate() - 1); return dk(d); };
+       const fzSave = () => {
+         const amt = Math.round(parseFloat(String(s.fzamt || '').replace(/,/g, '')) * 100) / 100;
+         if (!(amt > 0)) { fzset({ fzerr: 'Enter an amount.' }); return; }
+         const date = fzDate(); const t = Date.now(); const cur = (this.state || {}).fEntries || [];
+         const add = (list) => fzset({ fEntries: cur.concat(list), fzo: '', fzamt: '', fznote: '', fzerr: '' });
+         if (fzo === 'dep' || (fzo === 'asset' && fzkind === 'deposit')) { add([{ id: 'e' + t, asset: fzasset, kind: 'deposit', amt, date }]); return; }
+         if (amt > bal[fzasset] + 0.00001) { fzset({ fzerr: fzasset + ' has only ' + peso(bal[fzasset]) + '.' }); return; }
+         if (fzo === 'cash') { add([{ id: 'e' + t, asset: fzasset, kind: 'withdraw', amt, date }, { id: 'e' + (t + 1), asset: 'Cash', kind: 'deposit', amt, date }]); return; }
+         if (fzo === 'asset') { add([{ id: 'e' + t, asset: fzasset, kind: 'withdraw', amt, date }]); return; }
+         add([{ id: 'e' + t, asset: fzasset, kind: 'withdraw', amt, date, cat: fzcat, note: String(s.fznote || '').trim().slice(0, 60) }]);
+       };
+       const fz = {
+         total: peso(total), assets: fzAssets, strip: fzStrip, cats: FZ_CATS.map((c) => ({ name: c, v: peso(fzCat[c]), w: Math.round(fzCat[c] / fzCmax * 100) + '%', col: FZ_COL[c] })),
+         recent: fzRecent, hasRecent: fzRecent.length > 0, bars: fzBars, pace: fzPace + 'px', hasChart: hasChart && byDay.length >= 2, noChart: !(hasChart && byDay.length >= 2),
+         monthName: fzMon + ' SPENDING', spent: peso(fzSpent), budget: peso(fzBudget), used: Math.min(100, Math.round(fzSpent / fzBudget * 100)) + '%', usedTxt: Math.round(fzSpent / fzBudget * 100) + '% USED',
+         leftTxt: (fzLeft >= 0 ? peso(fzLeft) + ' left' : peso(-fzLeft) + ' over') + ' · ' + (fzDim - fzDay) + ' days to go', paceTxt: 'pace ' + peso(fzBudget / fzDim) + '/day', paceL: Math.round(fzDay / fzDim * 100) + '%',
+         net: (fzMonthNet >= 0 ? '▲ ' : '▼ ') + peso(Math.abs(fzMonthNet)) + ' this month', netCol: fzMonthNet >= 0 ? '#7FA88A' : '#E07070',
+         hasRun: !!fzRun, runTxt: 'Runway · ' + fzRun + ' months', hasYear: fzYear !== null, yearTxt: (fzYear >= 0 ? '+' : '') + fzYear + '% in a year',
+         sheet: !!fzo, isSpend: fzo === 'spend', isAsset: fzo === 'asset', isMinus: fzo === 'spend' || fzo === 'cash', showAssets: fzo !== 'asset',
+         assetLbl: fzo === 'dep' ? 'INTO' : (fzo === 'cash' ? 'TAKE FROM' : 'PAID FROM'),
+         sheetT: fzo === 'spend' ? 'Spend' : (fzo === 'cash' ? 'Withdraw to cash' : (fzo === 'dep' ? 'Deposit' : fzasset)), sheetSub: fzo === 'asset' ? 'Balance ' + peso(bal[fzasset]) : '',
+         btn: fzo === 'spend' ? 'Log spending' : (fzo === 'cash' ? 'Move to cash' : (fzo === 'dep' ? 'Deposit' : (fzkind === 'deposit' ? 'Deposit' : 'Withdraw'))),
+         amt: s.fzamt || '', note: s.fznote || '', err: s.fzerr || '', hasErr: !!s.fzerr,
+         onAmt: (e) => fzset({ fzamt: e.target.value, fzerr: '' }), onNote: (e) => fzset({ fznote: e.target.value }),
+         closeSheet: () => fzset({ fzo: '', fzerr: '' }), save: fzSave,
+         openSpend: () => fzset({ fzo: 'spend', fzamt: '', fzcat: 'Food', fzasset: bal.GCash > 0 ? 'GCash' : (fzSorted[0] || 'Cash'), fznote: '', fzday: 0, fzerr: '' }),
+         openDep: () => fzset({ fzo: 'dep', fzamt: '', fzasset: 'Maribank', fzday: 0, fzerr: '' }),
+         history: () => { fzset({ fzo: '', fAsset: fzasset }); try { window.scrollTo(0, 0); } catch (e) {} },
+         modeOpts: [['spend', 'Spend'], ['cash', 'To cash']].map((k) => fzchip(k[1], k[0] === fzo, () => fzset({ fzo: k[0], fzerr: '', fzasset: k[0] === 'cash' && fzasset === 'Cash' ? 'GCash' : fzasset }))),
+         catOpts: FZ_CATS.map((c) => fzchip(c, c === fzcat, () => fzset({ fzcat: c }))),
+         assetOpts: ASSETS.filter((a) => !(fzo === 'cash' && a === 'Cash')).map((a) => fzchip(a, a === fzasset, () => fzset({ fzasset: a }))),
+         kindOpts: [['deposit', 'Deposit'], ['withdraw', 'Withdraw']].map((k) => fzchip(k[1], k[0] === fzkind, () => fzset({ fzkind: k[0] }))),
+         dayOpts: ['Today', 'Yesterday'].map((t2, i) => fzchip(t2, i === fzday, () => fzset({ fzday: i })))
+       };
     const fin = {
       inList: !openAsset, inAsset: !!openAsset, assetName: openAsset, assetValue: peso(bal[openAsset] || 0), total: peso(total),
       hasChart, hasNote: !!chartNote, chartNote, grid, line, area, topLabel, firstD, lastD,
@@ -235,104 +189,9 @@ class Component extends DCLogic {
       this.setState({ fOpen: true, fForm: { ...cur, asset: st.fAsset || cur.asset || '', err: '' } });
       showComposer();
     };
-    // agent
-    const chatOpen = !!s.chatOpen;
-    const listening = !!s.listening;
-    const msgs = (s.msgs || []).map((m) => ({
-      text: m.text,
-      align: m.role === 'user' ? 'flex-end' : 'flex-start',
-      bg: m.role === 'user' ? '#EDEDED' : '#222222',
-      fg: m.role === 'user' ? '#121212' : '#B5B5B5'
-    }));
-    const prompts = ["What's due today?", 'Plan my day', 'Summarize this week'].map((text) => ({
-      text, pick: () => this.setState({ draft: text })
-    }));
-    const agentCtx = () => {
-      const out = [];
-      try { out.push('Today is ' + new Date().toDateString() + '. Page open: ' + ((typeof document !== 'undefined' && document.title) || 'LifeOS') + '.'); } catch (e) {}
-      try { if (typeof habits !== 'undefined') out.push('Habits today: ' + habits.map((h) => h.name + (h.done ? ' (done)' : ' (not yet)')).join(', ') + '.'); } catch (e) {}
-      try { if (typeof taskGroups !== 'undefined') out.push('Tasks: ' + (taskGroups.length ? taskGroups.map((g) => g.label + ': ' + g.items.map((t) => t.title).join('; ')).join(' | ') : 'none') + '.'); } catch (e) {}
-      try { if (typeof perf !== 'undefined' && perf.overall) out.push('Performance: overall ' + perf.overall.text + '/5 (' + perf.overall.delta + '); ' + perf.cards.map((c) => c.name + ' ' + c.score + ' ' + c.hab).join('; ') + '; reviews saved: ' + perf.count + '.'); } catch (e) {}
-      return out.join('\n');
-    };
-    const sendMsg = async () => {
-      const st = this.state || {};
-      const text = (st.draft || '').trim();
-      if (!text) return;
-      if ((st.msgs || []).some((m) => m.pending)) return;
-      const prompt = "My LifeOS vault is attached. Before anything else, read AGENTS.md at its root and follow it. Then read whatever else you need from the vault. Never invent data. My request: " + text;
-      this.setState({ msgs: [...(st.msgs || []), { role: 'user', text }, { role: 'agent', text: 'Reading your vault\u2026', pending: true }], draft: '', thinking: false });
-      const done = (reply) => { const cur = ((this.state && this.state.msgs) || []).slice(); const k = cur.findIndex((m) => m.pending); const msg = { role: 'agent', text: reply }; if (k >= 0) cur[k] = msg; else cur.push(msg); this.setState({ msgs: cur }); };
-      if (window.vault && window.vault.ask) window.vault.ask(text, prompt, done); else done('The vault is not connected, so I cannot read it. Start the LifeOS server and refresh.');
-    };
-    const startVoice = () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { this.setState({ chatOpen: true, voiceNote: "Voice input isn't available in this view." }); return; }
-      try {
-        const rec = new SR();
-        rec.interimResults = true;
-        rec.continuous = true;
-        rec.onresult = (e) => {
-          let t = '';
-          for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-          this.setState({ draft: t });
-        };
-        rec.onend = () => this.setState({ listening: false });
-        rec.onerror = () => this.setState({ listening: false, voiceNote: "Couldn't use the microphone here." });
-        this._rec = rec;
-        rec.start();
-        this.setState({ chatOpen: true, listening: true, voiceNote: '' });
-      } catch (err) {
-        this.setState({ chatOpen: true, voiceNote: "Couldn't use the microphone here." });
-      }
-    };
-    const stopVoice = () => { try { if (this._rec) this._rec.stop(); } catch (err) {} this.setState({ listening: false }); };
-    // long-press menu on the bottom island
-    const NAVS = {
-      home: ['HOME', [['Tasks', 'TasksPhone.dc.html'], ['Calendar', 'CalendarPhone.dc.html'], ['Projects', 'ProjectsPhone.dc.html']]],
-      areas: ['AREAS', [['Health', 'HealthPhone.dc.html'], ['MMA', 'AreasPhone.dc.html'], ['Spiritual', 'AreasPhone.dc.html'], ['Work', 'WorkPhone.dc.html'], ['Finances', 'FinancesPhone.dc.html']]],
-      knowledge: ['KNOWLEDGE', [['Journal', 'KnowledgePhone.dc.html?sec=Journal'], ['College', 'KnowledgePhone.dc.html?sec=College'], ['Languages', 'KnowledgePhone.dc.html?sec=Languages'], ['Self-Study', 'KnowledgePhone.dc.html?sec=Self-Study'], ['Resources', 'KnowledgePhone.dc.html?sec=Resources'], ['People', 'KnowledgePhone.dc.html?sec=People'], ['Places', 'KnowledgePhone.dc.html?sec=Places']]]
-    };
-    const navKey = (this.state || {}).navMenu || '';
-    const navItems = navKey ? NAVS[navKey][1].map(([t, href], i) => {
-      const o = { t, href, delay: (70 + i * 45) + 'ms', color: href === '#' ? '#8A8A8A' : '#EDEDED', close: () => this.setState({ navMenu: '' }) };
-      ['Tasks', 'Calendar', 'Projects', 'Health', 'MMA', 'Spiritual', 'Work', 'Finances', 'Journal', 'College', 'Languages', 'SelfStudy', 'Resources', 'People', 'Places'].forEach((k) => { o['i' + k] = k === t.replace('-', ''); });
-      return o;
-    }) : [];
-    const navDown = (k) => () => { this._navLong = false; clearTimeout(this._nt); this._nt = setTimeout(() => { this._navLong = true; this.setState({ navMenu: k }); }, 450); };
     return {
-      navOpen: !!navKey, navTitle: navKey ? NAVS[navKey][0] : '', navItems,
-      closeNav: () => this.setState({ navMenu: '' }),
-      navDownHome: navDown('home'), navDownAreas: navDown('areas'), navDownKnowledge: navDown('knowledge'),
-      navUp: () => clearTimeout(this._nt),
-      navClick: (e) => { if (this._navLong) { if (e && e.preventDefault) e.preventDefault(); this._navLong = false; } },
-      fin, fabZ: fOpen ? 46 : 20, fabShow: true, fabLabel: fOpen ? 'Close' : 'Add entry', fabOpen: fOpen, fabRot: fOpen ? '45deg' : '0deg', fabAction,
-      chatOpen, listening, msgs, prompts, sendMsg,
-      noMsgs: msgs.length === 0,
-      draft: s.draft || '', voiceNote: s.voiceNote || '',
-      placeholder: listening ? 'Listening…' : 'Ask your vault',
-      agentRing: listening ? '#F5F5F5' : '#3A3A3A',
-      micBg: listening ? '#EDEDED' : '#222222',
-      micFg: listening ? '#121212' : '#D0D0D0',
-      closeChat: () => { stopVoice(); this.setState({ chatOpen: false }); },
-      onDraft: (e) => this.setState({ draft: e.target.value }),
-      onDraftKey: (e) => { if (e.key === 'Enter') sendMsg(); },
-      toggleMic: () => ((this.state || {}).listening ? stopVoice() : startVoice()),
+      fin, fz, fabZ: fOpen ? 46 : 20, fabShow: false, fabLabel: fOpen ? 'Close' : 'Add entry', fabOpen: fOpen, fabRot: fOpen ? '45deg' : '0deg', fabAction,
       noMenu: (e) => { if (e && e.preventDefault) e.preventDefault(); },
-      agentDown: () => {
-        this._long = false;
-        clearTimeout(this._lp);
-        this._lp = setTimeout(() => { this._long = true; startVoice(); }, 550);
-      },
-      agentUp: () => {
-        clearTimeout(this._lp);
-        if (this._long) stopVoice();
-      },
-      agentClick: () => {
-        if (this._long) { this._long = false; return; }
-        const st = this.state || {};
-        if (st.chatOpen) { stopVoice(); this.setState({ chatOpen: false }); } else this.setState({ chatOpen: true });
-      },
     };
   }
 }
