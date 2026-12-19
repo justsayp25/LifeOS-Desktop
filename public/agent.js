@@ -88,24 +88,18 @@
   };
   const BTN = 'width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:0;color:#B5B5B5;padding:0;';
   const PILL = 'min-height:44px;padding:0 18px;border-radius:999px;background:#1A1A1A;border:1px solid #2E2E2E;cursor:pointer;font-size:14px;color:#D0D0D0;text-align:left;';
-  // Which agent the round button opens: Renee (our panel) or Claude Duet (the Claude app). Chosen in Settings, kept on this device.
-  const choice = () => { try { return localStorage.getItem('lifeos.agent') === 'duet' ? 'duet' : 'renee'; } catch (e) { return 'renee'; } };
-  const openDuet = () => {
-    const web = 'https://claude.ai/';
-    if (window.__LIFEOS_APP === 'android' && window.ReactNativeWebView) location.href = 'intent://#Intent;package=com.anthropic.claude;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
-    else window.open(web, '_blank', 'noopener');
-  };
-  const syncLabel = () => { const b = document.getElementById('lifeos-ag-btn'); if (b) b.setAttribute('aria-label', choice() === 'duet' ? 'Open Claude Duet' : 'Open agent (hold to talk)'); };
+  const choice = () => 'renee'; // Renee is the only agent
+  const syncLabel = () => { const b = document.getElementById('lifeos-ag-btn'); if (b) b.setAttribute('aria-label', 'Open agent (hold to talk)'); };
   const mkButton = () => {
     const b = document.createElement('button'); b.type = 'button'; b.id = 'lifeos-ag-btn'; b.setAttribute('aria-label', 'Open agent (hold to talk)'); b.setAttribute('aria-expanded', 'false');
     b.style.cssText = 'position:fixed;' + (phone ? 'left:50%;margin-left:-26px;bottom:22px;' : 'right:28px;bottom:28px;') + 'width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#000000;border:1.5px solid #3A3A3A;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 18px rgba(0,0,0,0.6);z-index:30;padding:0;';
     b.innerHTML = '<span style="width:12px;height:12px;border-radius:50%;background:#F5F5F5;"></span>';
     b.addEventListener('contextmenu', (e) => e.preventDefault());
-    b.addEventListener('pointerdown', () => { longHit = false; if (choice() === 'duet') return; clearTimeout(longT); longT = setTimeout(() => { longHit = true; startDictation(); }, 550); });
+    b.addEventListener('pointerdown', () => { longHit = false; clearTimeout(longT); longT = setTimeout(() => { longHit = true; startDictation(); }, 550); });
     const up = () => { clearTimeout(longT); if (longHit) stopDictation(); };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
-    b.addEventListener('click', () => { if (choice() === 'duet') { openDuet(); return; } if (longHit) { longHit = false; return; } S.open ? close() : open(); });
-    b.setAttribute('aria-label', choice() === 'duet' ? 'Open Claude Duet' : 'Open agent (hold to talk)');
+    b.addEventListener('click', () => { if (longHit) { longHit = false; return; } S.open ? close() : open(); });
+    b.setAttribute('aria-label', 'Open agent (hold to talk)');
     return b;
   };
   // Full screen, like the Claude app: a slim top bar, the conversation in a centred column, a rounded composer at the bottom.
@@ -413,7 +407,7 @@
       if (!document.getElementById('lifeos-ag-btn')) { document.body.appendChild(mkButton()); loadBrief(); loadNudges(); setInterval(loadNudges, 5 * 60 * 1000); }
     } catch (e) { console.error(e); }
   };
-  window.lifeosAgent = { open: () => { mount(); if (choice() === 'duet') openDuet(); else open(); }, close, state: S, choice, syncLabel };
+  window.lifeosAgent = { open: () => { mount(); open(); }, close, state: S, choice, syncLabel };
   load();
   const later = () => { mount(); setTimeout(mount, 800); setTimeout(mount, 2500); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
