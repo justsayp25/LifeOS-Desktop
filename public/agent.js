@@ -20,7 +20,7 @@
     cam: ic('<path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle>'), pic: ic('<rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="M21 16l-5-5-8 9"></path>'),
     file: ic('<path d="M20 12l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"></path>'), x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>',
   };
-  const TALK = { listening: ['Listening', "Speak when you're ready. Tap the orb when you're done.", 'Done speaking'], thinking: ['Working', 'Working on it.', 'Working'], speaking: ['Speaking', 'Tap the orb to interrupt.', 'Interrupt'] };
+  const TALK = { listening: ['Listening', '', 'Done speaking'], thinking: ['Working', '', 'Working'], speaking: ['Speaking', '', 'Interrupt'] };
 
   // ---- keep the conversation when the page changes (this tab only; the server keeps the Claude session) ----
   const KEY = 'lifeos.agentMsgs';
@@ -54,11 +54,11 @@
     o.lv = Math.max(target, (o.lv || 0) * 0.88);
     const lv = st === 'listening' || st === 'speaking' ? o.lv : 0, c = o.size / 2;
     const sec = t / 1000, speed = st === 'thinking' ? 1.6 : st === 'idle' ? 0.5 : 0.9;
-    const R = o.size * 0.22 * (1 + Math.sin(sec * 1.1) * (st === 'idle' ? 0.03 : 0.015) + lv * 0.14) * (st === 'thinking' ? 0.94 : 1);
+    const R = o.size * 0.19 * (1 + Math.sin(sec * 1.1) * (st === 'idle' ? 0.03 : 0.015) + lv * 0.14) * (st === 'thinking' ? 0.94 : 1);
     const amp = st === 'idle' ? 0.05 : st === 'thinking' ? 0.07 : 0.06 + lv * 0.3;
     // outer glow
-    let gr = g.createRadialGradient(c, c, R * 0.5, c, c, R * 2.3); gr.addColorStop(0, 'rgba(245,245,245,' + (0.2 + lv * 0.25) + ')'); gr.addColorStop(1, 'rgba(245,245,245,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(c, c, R * 2.3, 0, 6.2832); g.fill();
+    const gl = Math.min(R * 2.5, o.size * 0.5); let gr = g.createRadialGradient(c, c, R * 0.5, c, c, gl); gr.addColorStop(0, 'rgba(245,245,245,' + (0.2 + lv * 0.25) + ')'); gr.addColorStop(1, 'rgba(245,245,245,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(c, c, gl, 0, 6.2832); g.fill();
     // two soft halo layers drifting around the body
     for (let k = 0; k < 2; k++) { blob(g, c, R * (1.18 + k * 0.14 + lv * 0.1), sec, amp * (1.6 + k * 0.4), k * 2.1, speed * (k ? -0.8 : 1)); g.fillStyle = 'rgba(245,245,245,' + (0.1 - k * 0.03 + lv * 0.05) + ')'; g.fill(); }
     // body: a lit sphere, brightest where the highlight sits
@@ -137,6 +137,7 @@
       '<button type="button" id="lifeos-ag-orb" style="width:min(78vw,340px);height:min(78vw,340px);max-height:42vh;max-width:42vh;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:0;padding:0;flex:0 1 auto;"><canvas id="lifeos-ag-cv" width="340" height="340" style="width:100%;height:100%;display:block;" aria-hidden="true"></canvas></button>' +
       '<span id="lifeos-ag-tcap" style="max-width:520px;max-height:22vh;overflow-y:auto;text-align:center;font-size:17px;line-height:1.5;color:#E6E6E6;"></span>' +
       '<span id="lifeos-ag-tnote" style="font-size:12.5px;color:#B5B5B5;text-align:center;"></span></div>' +
+      '<div id="lifeos-ag-tin" style="display:none;width:100%;max-width:520px;gap:8px;align-items:center;padding:6px 6px 6px 18px;border-radius:999px;background:#1A1A1A;border:1px solid #2E2E2E;box-sizing:border-box;margin-bottom:12px;"><input type="text" id="lifeos-ag-tinput" aria-label="Type to R.E.N.E.E." placeholder="Type, she answers out loud" autocomplete="off" style="flex:1;min-width:0;height:42px;background:none;border:0;color:#F5F5F5;font-size:16px;font-family:inherit;outline:none;"><button type="button" id="lifeos-ag-tsend" aria-label="Send" style="width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#F5F5F5;border:0;color:#121212;padding:0;">' + ICON.send + '</button></div>' +
       '<div style="display:flex;gap:10px;"><button type="button" id="lifeos-ag-typeb" style="min-height:48px;padding:0 22px;border-radius:999px;background:#1A1A1A;border:1px solid #2E2E2E;cursor:pointer;font-size:14px;color:#D0D0D0;">Type instead</button>' +
       '<button type="button" id="lifeos-ag-end" style="min-height:48px;padding:0 26px;border-radius:999px;background:#F5F5F5;border:0;cursor:pointer;font-size:14px;font-weight:700;color:#121212;">End</button></div></div>';
     return p;
@@ -164,6 +165,8 @@
       (p.state === 'pending' ? '<div style="display:flex;gap:8px;"><button type="button" data-yes="' + mi + ',' + pi + '" style="min-height:42px;min-width:84px;padding:0 20px;border-radius:999px;border:0;background:#F5F5F5;color:#121212;font-size:14.5px;font-weight:700;cursor:pointer;">Yes</button><button type="button" data-no="' + mi + ',' + pi + '" style="min-height:42px;min-width:84px;padding:0 20px;border-radius:999px;background:none;border:1px solid #3A3A3A;color:#D0D0D0;font-size:14.5px;cursor:pointer;">No</button></div>'
         : '<span style="font-size:13px;color:#8A8A8A;">' + esc(res) + '</span>') + '</div>';
   };
+  // Options for a briefing: nothing is asked until one is tapped
+  const BRIEFS = [['Brief me on today', 'Brief me on today: what is on my calendar, what is due, and anything I should not forget. Keep it short.'], ['Brief me on this week', 'Brief me on this week: events, deadlines, and what needs attention. Keep it short.'], ['Check my inbox', 'Check my email: anything important or unread that needs a reply. Keep it short.'], ['Where my projects stand', 'Brief me on my active projects: where each stands and the next step. Keep it short.']];
   const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Still up?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
   const drawMsgs = () => {
     const box = $('msgs'); if (!box) return;
@@ -171,7 +174,7 @@
     let h = '';
     if (!S.msgs.length) {
       h = '<div style="' + COL + 'min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;">' + orbCanvas('lifeos-ag-em', 132) +
-        '<p style="margin:6px 0 0;font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:24px;color:#F5F5F5;">' + greeting() + '</p></div>';
+        '<p style="margin:6px 0 0;font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:24px;color:#F5F5F5;">' + greeting() + '</p><div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin-top:14px;">' + BRIEFS.map((q) => '<button type="button" data-brief="' + esc(q[1]) + '" style="' + PILL + '">' + esc(q[0]) + '</button>').join('') + '</div></div>';
     } else {
       h = '<div style="' + COL + 'display:flex;flex-direction:column;gap:16px;padding:12px 16px 20px;">';
       S.msgs.forEach((m, mi) => { h += bubble(m); (m.proposed || []).forEach((p, pi) => { h += card(mi, pi, p); }); });
@@ -376,7 +379,11 @@
     $('mic').addEventListener('click', () => (S.dict ? stopDictation() : startDictation()));
     $('go').addEventListener('click', () => (S.draft.trim() || S.atts.length ? sendMsg() : toggleTalk()));
     $('end').addEventListener('click', () => { talkStop(); set({ talk: '', note: '' }); });
-    $('typeb').addEventListener('click', () => { talkStop(); set({ talk: '', note: '' }); try { $('input').focus(); } catch (e) {} });
+    // Type while she is listening or speaking: it stops her, answers your text out loud, then she listens again
+    const sendTyped = () => { const ti = $('tinput'); const t = (ti.value || '').trim(); if (!t) return; ti.value = ''; $('tin').style.display = 'none'; talkStop(); emptyN = 0; talkAsk(t); };
+    $('typeb').addEventListener('click', () => { const row = $('tin'); const show = row.style.display === 'none'; row.style.display = show ? 'flex' : 'none'; if (show) $('tinput').focus(); });
+    $('tsend').addEventListener('click', sendTyped);
+    $('tinput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendTyped(); });
     $('new').addEventListener('click', () => { if (S.msgs.some((m) => m.pending)) return; S.msgs = []; save(); try { V() && V().newChat && V().newChat(); } catch (e) {} drawMsgs(); drawBar(); });
     $('orb').addEventListener('click', () => {
       if (S.talk === 'listening') { try { if (rec) rec.stop(); else if (RV()) RV().finishListen(); } catch (e) {} }
@@ -384,6 +391,7 @@
     });
     $('msgs').addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.brief) { runAsk(t.dataset.brief, { atts: [], model: '' }); return; }
       if (t.dataset.q) { S.draft = t.dataset.q; $('input').value = S.draft; drawBar(); $('input').focus(); return; }
       if (t.dataset.yes) { const [a, b] = t.dataset.yes.split(',').map(Number); cardYes(a, b); return; }
       if (t.dataset.no) { const [a, b] = t.dataset.no.split(',').map(Number); cardNo(a, b); }

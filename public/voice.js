@@ -192,7 +192,7 @@
       for (let i = 0; i < a.length; i++) { const v = a[i]; sum += v * v; const w = v < 0 ? -v : v; if (w > pk) pk = w; }
       const rms = Math.sqrt(sum / Math.max(1, a.length)) || 1e-6;
       let gain = Math.min(3, 0.09 / rms); if (pk * gain > 0.92) gain = 0.92 / (pk || 1);
-      const pad = Math.round(raw.sampling_rate * 0.06), tailPad = Math.round(raw.sampling_rate * 0.05), fade = Math.round(raw.sampling_rate * 0.008);
+      const pad = Math.round(raw.sampling_rate * 0.02), tailPad = Math.round(raw.sampling_rate * 0.01), fade = Math.round(raw.sampling_rate * 0.008);
       const out = new Float32Array(pad + a.length + tailPad);
       for (let i = 0; i < a.length; i++) { let g = gain; if (i < fade) g *= i / fade; else if (i > a.length - fade) g *= (a.length - i) / fade; out[pad + i] = a[i] * g; }
       const b = c.createBuffer(1, out.length, raw.sampling_rate);
@@ -238,7 +238,7 @@
       const sent = clean(raw); if (!sent) return;
       count++;
       let au = null;
-      if (useK) { au = synth.then(() => (gen === player.gen ? tts.engine.generate(sent, { voice, speed: 1.0 }) : null)); synth = au.catch(() => {}); }
+      if (useK) { au = synth.then(() => (gen === player.gen ? tts.engine.generate(sent, { voice, speed: 1.15 }) : null)); synth = au.catch(() => {}); }
       play = play.then(async () => {
         if (gen !== player.gen) return;
         try {
