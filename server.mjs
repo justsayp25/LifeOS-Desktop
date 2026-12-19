@@ -13,7 +13,7 @@ import path from 'node:path';
 import { actionDone, actionDeclined } from './lib/actions.mjs';
 import { autosyncStatus, autosyncSet, startAutosync } from './lib/autosync.mjs';
 import { listNudges, nudgeDismiss } from './lib/nudges.mjs';
-import { listFacts, forgetFact } from './lib/memory.mjs';
+import { listFacts, forgetFact, appendCoreMemory } from './lib/memory.mjs';
 import { briefStatus, briefSeen, briefRun, startBrief } from './lib/brief.mjs';
 import { themedFile, themeOf } from './lib/theme.mjs';
 import { gymImportRun, gymImportStatus, startGymImport } from './lib/gymimport.mjs';
@@ -84,6 +84,7 @@ async function api(req, res, url) {
   if (p === '/api/nudges' && m === 'GET') return json(res, 200, listNudges());
   if (p === '/api/nudges/dismiss' && m === 'POST') { const b = await readBody(req, 500); return json(res, 200, nudgeDismiss(b && b.id)); }
   if (p === '/api/memory' && m === 'GET') { if (!sync.isLoopback(req.socket.remoteAddress)) throw new HttpError(403, 'Only on this device.'); return json(res, 200, { ok: true, facts: listFacts().map((f) => ({ id: f.id, text: f.text, date: f.date })) }); }
+  if (p === '/api/memory/note' && m === 'POST') { if (!sync.isLoopback(req.socket.remoteAddress)) throw new HttpError(403, 'Only on this device.'); const b = await readBody(req, 2000); try { return json(res, 200, appendCoreMemory(b && b.text)); } catch (e) { throw new HttpError(400, String((e && e.message) || e)); } }
   if (p === '/api/memory/forget' && m === 'POST') { if (!sync.isLoopback(req.socket.remoteAddress)) throw new HttpError(403, 'Only on this device.'); const b = await readBody(req, 500); return json(res, 200, { ok: forgetFact(b && b.id) }); }
   if (p === '/api/brief' && m === 'GET') return json(res, 200, briefStatus());
   if (p === '/api/brief/seen' && m === 'POST') return json(res, 200, briefSeen());
