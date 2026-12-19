@@ -12,6 +12,7 @@ import zlib from 'node:zlib';
 import path from 'node:path';
 import { actionDone, actionDeclined } from './lib/actions.mjs';
 import { autosyncStatus, autosyncSet, startAutosync } from './lib/autosync.mjs';
+import { listNudges, nudgeDismiss } from './lib/nudges.mjs';
 import { briefStatus, briefSeen, briefRun, startBrief } from './lib/brief.mjs';
 import { themedFile, themeOf } from './lib/theme.mjs';
 import { gymImportRun, gymImportStatus, startGymImport } from './lib/gymimport.mjs';
@@ -79,6 +80,8 @@ async function api(req, res, url) {
   if (p === '/api/actions/done' && m === 'POST') return json(res, 200, actionDone(await readBody(req, 4000)));
   if (p === '/api/actions/declined' && m === 'POST') return json(res, 200, actionDeclined(await readBody(req, 4000)));
   if (p === '/api/tz' && m === 'POST') { if (!sync.isLoopback(req.socket.remoteAddress)) return json(res, 403, { error: 'Local only.' }); const b = await readBody(req, 500); return json(res, 200, setTimeZone(b && b.tz)); }
+  if (p === '/api/nudges' && m === 'GET') return json(res, 200, listNudges());
+  if (p === '/api/nudges/dismiss' && m === 'POST') { const b = await readBody(req, 500); return json(res, 200, nudgeDismiss(b && b.id)); }
   if (p === '/api/brief' && m === 'GET') return json(res, 200, briefStatus());
   if (p === '/api/brief/seen' && m === 'POST') return json(res, 200, briefSeen());
   if (p === '/api/brief/run' && m === 'POST') { if (!sync.isLoopback(req.socket.remoteAddress)) throw new HttpError(403, 'Only on this device.'); return json(res, 200, await briefRun(q.get('force') === '1')); }

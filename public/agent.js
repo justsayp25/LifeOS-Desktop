@@ -173,8 +173,8 @@
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     let h = '';
     if (!S.msgs.length) {
-      h = '<div style="' + COL + 'min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;">' + orbCanvas('lifeos-ag-em', 132) +
-        '<p style="margin:6px 0 0;font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:24px;color:#F5F5F5;">' + greeting() + '</p>' + (S.brief ? '<div style="width:100%;max-width:340px;margin-top:10px;padding:14px 16px;border-radius:18px;background:#1A1A1A;border:1px solid #2E2E2E;text-align:left;"><div style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.08em;color:#8A8A8A;margin-bottom:8px;">MORNING BRIEF</div><div class="lifeos-ag-md" style="font-size:14.5px;line-height:1.5;color:#E0E0E0;">' + md(S.brief) + '</div></div>' : '') + '<div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin-top:14px;">' + BRIEFS.map((q) => '<button type="button" data-brief="' + esc(q[1]) + '" style="' + PILL + '">' + esc(q[0]) + '</button>').join('') + '</div></div>';
+      h = '<div style="' + COL + 'min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:16px;text-align:center;">' + orbCanvas('lifeos-ag-em', 132) +
+        '<p style="margin:6px 0 0;font-family:\'Space Grotesk\',sans-serif;font-weight:600;font-size:24px;color:#F5F5F5;">' + greeting() + '</p>' + (S.nudges && S.nudges.length ? '<div style="width:100%;max-width:340px;margin-top:10px;padding:14px 16px;border-radius:18px;background:#1A1A1A;border:1px solid #2E2E2E;text-align:left;"><div style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.08em;color:#8A8A8A;margin-bottom:8px;">NEEDS A LOOK</div>' + S.nudges.map((n) => '<div style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;"><div style="flex:1;font-size:14px;line-height:1.45;color:#E0E0E0;">' + esc(n.text) + '</div><button type="button" data-nd="' + esc(n.id) + '" aria-label="Dismiss" style="flex:none;width:32px;height:32px;margin:-4px -6px 0 0;border:0;background:none;color:#8A8A8A;font-size:20px;cursor:pointer;">\u00d7</button></div>').join('') + '</div>' : '') + (S.brief ? '<div style="width:100%;max-width:340px;margin-top:10px;padding:14px 16px;border-radius:18px;background:#1A1A1A;border:1px solid #2E2E2E;text-align:left;"><div style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.08em;color:#8A8A8A;margin-bottom:8px;">MORNING BRIEF</div><div class="lifeos-ag-md" style="font-size:14.5px;line-height:1.5;color:#E0E0E0;">' + md(S.brief) + '</div></div>' : '') + '<div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin-top:14px;">' + BRIEFS.map((q) => '<button type="button" data-brief="' + esc(q[1]) + '" style="' + PILL + '">' + esc(q[0]) + '</button>').join('') + '</div></div>';
     } else {
       h = '<div style="' + COL + 'display:flex;flex-direction:column;gap:16px;padding:12px 16px 20px;">';
       S.msgs.forEach((m, mi) => { h += bubble(m); (m.proposed || []).forEach((p, pi) => { h += card(mi, pi, p); }); });
@@ -356,9 +356,12 @@
 
   // ---- open / close ----
   const dotBrief = (on) => { const b = document.getElementById('lifeos-ag-btn'); if (!b) return; let d = document.getElementById('lifeos-ag-dot'); if (on && !d) { d = document.createElement('span'); d.id = 'lifeos-ag-dot'; d.style.cssText = 'position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#F5F5F5;border:2px solid #000000;'; b.style.position = 'fixed'; b.appendChild(d); } else if (!on && d) d.remove(); };
-  const loadBrief = () => { try { fetch('/api/brief').then((r) => r.json()).then((j) => { S.brief = j && j.today ? j.text : ''; S.briefSeen = !!(j && j.seen); dotBrief(!!S.brief && !S.briefSeen); if (S.open && !S.msgs.length) drawMsgs(); }).catch(() => {}); } catch (e) {} };
+  const nKey = () => (S.nudges || []).map((n) => n.id).join('|');
+  const refreshDot = () => dotBrief((!!S.brief && !S.briefSeen) || (!!nKey() && nKey() !== S.nudgeSeen));
+  const loadNudges = () => { try { fetch('/api/nudges').then((r) => r.json()).then((j) => { S.nudges = (j && j.nudges) || []; refreshDot(); if (S.open && !S.msgs.length) drawMsgs(); }).catch(() => {}); } catch (e) {} };
+  const loadBrief = () => { try { fetch('/api/brief').then((r) => r.json()).then((j) => { S.brief = j && j.today ? j.text : ''; S.briefSeen = !!(j && j.seen); refreshDot(); if (S.open && !S.msgs.length) drawMsgs(); }).catch(() => {}); } catch (e) {} };
   const open = () => {
-    if (S.open) return; css(); if (S.brief && !S.briefSeen) { S.briefSeen = true; dotBrief(false); try { fetch('/api/brief/seen', { method: 'POST' }); } catch (e) {} }
+    if (S.open) return; css(); if (S.brief && !S.briefSeen) { S.briefSeen = true; try { fetch('/api/brief/seen', { method: 'POST' }); } catch (e) {} } loadNudges(); S.nudgeSeen = nKey(); refreshDot();
     root = mkPanel(); document.body.appendChild(root); S.open = true;
     drawMsgs(); drawBar(); wire(); warm();
     loadVoice().then((R) => { try { R && R.preload(); } catch (e) {} });
@@ -393,6 +396,7 @@
     });
     $('msgs').addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.nd) { const id = t.dataset.nd; S.nudges = (S.nudges || []).filter((n) => n.id !== id); try { fetch('/api/nudges/dismiss', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) }); } catch (e) {} drawMsgs(); return; }
       if (t.dataset.brief) { runAsk(t.dataset.brief, { atts: [], model: '' }); return; }
       if (t.dataset.q) { S.draft = t.dataset.q; $('input').value = S.draft; drawBar(); $('input').focus(); return; }
       if (t.dataset.yes) { const [a, b] = t.dataset.yes.split(',').map(Number); cardYes(a, b); return; }
@@ -406,7 +410,7 @@
     try {
       if (/^\/(?:index|login)/.test(location.pathname)) return;
       css();
-      if (!document.getElementById('lifeos-ag-btn')) { document.body.appendChild(mkButton()); loadBrief(); }
+      if (!document.getElementById('lifeos-ag-btn')) { document.body.appendChild(mkButton()); loadBrief(); loadNudges(); setInterval(loadNudges, 5 * 60 * 1000); }
     } catch (e) { console.error(e); }
   };
   window.lifeosAgent = { open: () => { mount(); if (choice() === 'duet') openDuet(); else open(); }, close, state: S, choice, syncLabel };
